@@ -1,0 +1,3191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M16 6c4.5 5.5 7 9 7 12a7 7 0 0 1-14 0c0-3 2.5-6.5 7-12z' fill='white'/%3E%3C/svg%3E">
+<title>Tanker Fuel Load Calculator</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --line: #dbe2ec;
+    --line-strong: #cbd5e1;
+    --accent: #1d4ed8;
+    --accent-dark: #1e40af;
+    --on-accent: #ffffff;
+    --focus-ring: rgba(29, 78, 216, 0.14);
+    --p0: #1d4ed8;
+    --p0-bg: #eff6ff;
+    --p0-border: #bfdbfe;
+    --p1: #0f766e;
+    --p1-bg: #f0fdfa;
+    --p1-border: #99f6e4;
+    --p2: #7c3aed;
+    --p2-bg: #f5f3ff;
+    --p2-border: #ddd6fe;
+    --p3: #b45309;
+    --p3-bg: #fffbeb;
+    --p3-border: #fde68a;
+    --ok-bg: #ecfdf5;
+    --ok-border: #a7f3d0;
+    --ok-ink: #065f46;
+    --err-bg: #fef2f2;
+    --err-border: #fecaca;
+    --err-ink: #991b1b;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+    --warn-ink: #92400e;
+    --info-bg: #f8fafc;
+    --info-border: #e2e8f0;
+    --info-ink: #334155;
+    --pill-bg: #e8eefb;
+    --pill-border: #d3e0fb;
+    --pill-ink: #1e3a8a;
+    --soft-bg: #f8fafc;
+    --summary-hover: #f8fafc;
+    --chevron: #64748b;
+    --input-bg: #ffffff;
+    --input-invalid-bg: #fffafa;
+    --input-invalid-border: #dc2626;
+    --product-row-bg: #fcfdff;
+    --btn-bg: #ffffff;
+    --btn-hover-bg: #f1f5f9;
+    --danger-ink: #b91c1c;
+    --danger-border: #fecaca;
+    --danger-bg: #fef2f2;
+    --seg-track: #f1f5f9;
+    --seg-btn-bg: #ffffff;
+    --seg-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    --cap-chip-bg: #ffffff;
+    --chip-warn-bg: #fffbeb;
+    --chip-warn-border: #fde68a;
+    --chip-warn-ink: #92400e;
+    --tank-border: #334155;
+    --tank-bg: #e2e8f0;
+    --tank-comp-bg: #ffffff;
+    --tank-comp-head-bg: #f1f5f9;
+    --tank-comp-head-ink: #334155;
+    --bar-track: #e2e8f0;
+    --bar-fill: #94a3b8;
+    --slot-empty-bg: #f1f5f9;
+    --slot-empty-ink: #64748b;
+    --badge-max-bg: #dcfce7;
+    --badge-max-ink: #166534;
+    --badge-partial-bg: #fef3c7;
+    --badge-partial-ink: #92400e;
+    --badge-empty-bg: #f1f5f9;
+    --badge-empty-ink: #64748b;
+    --badge-unusable-bg: #fee2e2;
+    --badge-unusable-ink: #991b1b;
+    --sugg-item-bg: #ffffff;
+    --selected-row-bg: #eff6ff;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  /* Dark theme applies on screen only; printing always uses the light palette above. */
+  @media screen {
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --card: #111c2e;
+      --ink: #e8eef8;
+      --muted: #a8b6cb;
+      --subtle: #8fa0b8;
+      --line: #253449;
+      --line-strong: #354861;
+      --accent: #3b82f6;
+      --accent-dark: #2563eb;
+      --on-accent: #081224;
+      --focus-ring: rgba(96, 165, 250, 0.25);
+      --p0: #60a5fa;
+      --p0-bg: #172b4d;
+      --p0-border: #2c5282;
+      --p1: #2dd4bf;
+      --p1-bg: #0f2f2e;
+      --p1-border: #1d5b55;
+      --p2: #a78bfa;
+      --p2-bg: #251b46;
+      --p2-border: #4c3a8a;
+      --p3: #fbbf24;
+      --p3-bg: #3a290c;
+      --p3-border: #78561b;
+      --ok-bg: #0d2a20;
+      --ok-border: #1f5e45;
+      --ok-ink: #6ee7b7;
+      --err-bg: #33161b;
+      --err-border: #7f2d38;
+      --err-ink: #fca5a5;
+      --warn-bg: #30240d;
+      --warn-border: #7c5b18;
+      --warn-ink: #fcd34d;
+      --info-bg: #152236;
+      --info-border: #2a3c55;
+      --info-ink: #cbd7e8;
+      --pill-bg: #172b4d;
+      --pill-border: #2a4778;
+      --pill-ink: #bfdbfe;
+      --soft-bg: #162336;
+      --summary-hover: #162336;
+      --chevron: #8fa0b8;
+      --input-bg: #0f1b2c;
+      --input-invalid-bg: #2c1419;
+      --input-invalid-border: #f87171;
+      --product-row-bg: #142135;
+      --btn-bg: #162336;
+      --btn-hover-bg: #1e2f47;
+      --danger-ink: #fca5a5;
+      --danger-border: #7f2d38;
+      --danger-bg: #33161b;
+      --seg-track: #0f1b2c;
+      --seg-btn-bg: #1c2b40;
+      --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --cap-chip-bg: #162336;
+      --chip-warn-bg: #30240d;
+      --chip-warn-border: #7c5b18;
+      --chip-warn-ink: #fcd34d;
+      --tank-border: #3b4f68;
+      --tank-bg: #0a1322;
+      --tank-comp-bg: #162336;
+      --tank-comp-head-bg: #1e2f47;
+      --tank-comp-head-ink: #cbd7e8;
+      --bar-track: #0a1322;
+      --bar-fill: #4b5d75;
+      --slot-empty-bg: #1e2f47;
+      --slot-empty-ink: #8fa0b8;
+      --badge-max-bg: #0d2a20;
+      --badge-max-ink: #6ee7b7;
+      --badge-partial-bg: #30240d;
+      --badge-partial-ink: #fcd34d;
+      --badge-empty-bg: #1e2f47;
+      --badge-empty-ink: #8fa0b8;
+      --badge-unusable-bg: #33161b;
+      --badge-unusable-ink: #fca5a5;
+      --sugg-item-bg: #162336;
+      --selected-row-bg: #172b4d;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 18px 56px;
+  }
+
+  .btn-theme {
+    padding: 6px 10px;
+    font-size: 12.5px;
+    flex: 0 0 auto;
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  header.hero {
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 24px;
+    line-height: 1.2;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    margin: 0 0 8px;
+    color: var(--muted);
+    max-width: 880px;
+    font-size: 14px;
+  }
+
+  .rule-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill {
+    display: inline-block;
+    background: var(--pill-bg);
+    color: var(--pill-ink);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--pill-border);
+  }
+
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .inputs-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 0;
+    margin-bottom: 10px;
+  }
+  .card > summary {
+    margin: 0;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .card > summary::-webkit-details-marker { display: none; }
+  .card > summary::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--chevron);
+    border-bottom: 2px solid var(--chevron);
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+    flex: 0 0 auto;
+    margin-right: 2px;
+    margin-top: -2px;
+  }
+  .card[open] > summary::before { transform: rotate(45deg); margin-top: -4px; }
+  .card > summary:hover { background: var(--summary-hover); border-radius: 10px; }
+  .card[open] > summary { border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0; }
+  .card > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+  .card-body { padding: 12px 14px 14px; }
+  .inputs-grid .card { margin-bottom: 0; }
+  #resultsSection .card { margin-top: 10px; }
+
+  .card h2 {
+    font-size: 15px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card .hint-inline, .card h2 .hint-inline {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--subtle);
+  }
+
+  label.field-label {
+    display: block;
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--input-bg);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  input.invalid {
+    border-color: var(--input-invalid-border);
+    background: var(--input-invalid-bg);
+  }
+
+  input.invalid:focus {
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .product-row {
+    border: 1px solid var(--line);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background: var(--product-row-bg);
+  }
+
+  .product-row.slot-0 { border-left-color: var(--p0); }
+  .product-row.slot-1 { border-left-color: var(--p1); }
+  .product-row.slot-2 { border-left-color: var(--p2); }
+  .product-row.slot-3 { border-left-color: var(--p3); }
+
+  .product-fields {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+
+  @media (max-width: 520px) {
+    .product-fields { grid-template-columns: 1fr; }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--line-strong);
+    background: var(--btn-bg);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    text-decoration: none;
+  }
+
+  .btn:hover { background: var(--btn-hover-bg); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+  .btn-small {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .btn-danger-outline {
+    color: var(--danger-ink);
+    border-color: var(--danger-border);
+  }
+
+  .btn-danger-outline:hover { background: var(--danger-bg); }
+
+  .btn-icon {
+    padding: 8px 10px;
+    color: var(--subtle);
+    line-height: 1;
+  }
+
+  .btn-icon:hover { color: var(--danger-ink); background: var(--danger-bg); border-color: var(--danger-border); }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .muted-note {
+    color: var(--subtle);
+    font-size: 12.5px;
+    margin: 8px 0 0;
+  }
+
+  .field-error {
+    color: var(--err-ink);
+    font-size: 12.5px;
+    margin: 5px 0 0;
+    font-weight: 500;
+  }
+
+  .field-warn {
+    color: var(--warn-ink);
+    font-size: 12px;
+    margin: 4px 0 0;
+    font-weight: 500;
+  }
+
+  .field-ok-hint {
+    color: var(--subtle);
+    font-size: 12px;
+    margin: 4px 0 0;
+  }
+
+  .space-toggle-wrap {
+    margin-top: 12px;
+  }
+
+  .space-toggle-wrap .toggle-scope {
+    font-weight: 400;
+    color: var(--subtle);
+  }
+
+  .segmented-toggle {
+    display: flex;
+    width: 100%;
+    background: var(--seg-track);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .seg-option {
+    position: relative;
+    flex: 1 1 0;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .seg-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .seg-btn {
+    display: block;
+    text-align: center;
+    padding: 7px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    border-radius: 7px;
+    border: 1px solid transparent;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .seg-option:hover .seg-btn { color: var(--ink); }
+
+  .seg-option input:checked + .seg-btn {
+    background: var(--seg-btn-bg);
+    color: var(--accent);
+    font-weight: 700;
+    border-color: var(--line);
+    box-shadow: var(--seg-shadow);
+  }
+
+  .seg-option input:focus-visible + .seg-btn {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .space-toggle-note {
+    margin-top: 6px;
+  }
+
+  .tanker-summary {
+    background: var(--info-bg);
+    border: 1px solid var(--info-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    color: var(--info-ink);
+  }
+
+  .tanker-summary strong { color: var(--ink); }
+
+  .builtin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-top: 10px;
+  }
+
+  .builtin-copy-note {
+    margin: 0;
+    flex: 1 1 220px;
+  }
+
+  .cap-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .cap-chip {
+    font-size: 12px;
+    background: var(--cap-chip-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 8px;
+    color: var(--muted);
+  }
+
+  .cap-chip.unusable {
+    background: var(--chip-warn-bg);
+    border-color: var(--chip-warn-border);
+    color: var(--chip-warn-ink);
+  }
+
+  .custom-panel {
+    margin-top: 14px;
+    border-top: 1px dashed var(--line-strong);
+    padding-top: 14px;
+  }
+
+  .custom-top {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 520px) {
+    .custom-top { grid-template-columns: 1fr; }
+  }
+
+  .comp-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .comp-input-box {
+    background: var(--soft-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .custom-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+  }
+
+  .inline-notice {
+    font-size: 12.5px;
+    color: var(--ok-ink);
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 0 16px;
+  }
+
+  .banner {
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border: 1px solid;
+    font-size: 13px;
+  }
+
+  .banner h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+  }
+
+  .banner p { margin: 4px 0; }
+
+  .banner ul {
+    margin: 6px 0 2px;
+    padding-left: 20px;
+  }
+
+  .banner li { margin: 3px 0; }
+
+  .banner.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
+  .banner.ok h3 { color: var(--ok-ink); }
+  .banner.error { background: var(--err-bg); border-color: var(--err-border); color: var(--err-ink); }
+  .banner.error h3 { color: var(--err-ink); }
+  .banner.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-ink); }
+  .banner.warn h3 { color: var(--warn-ink); }
+  .banner.info { background: var(--info-bg); border-color: var(--info-border); color: var(--info-ink); }
+  .banner.info h3 { color: var(--info-ink); }
+
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: var(--soft-bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--subtle);
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .stat-value {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .tanker-visual-wrap {
+    margin: 6px 0 20px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+  }
+
+  .tanker-visual {
+    display: flex;
+    min-width: 520px;
+    border: 2px solid var(--tank-border);
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--tank-bg);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  .tank-comp {
+    flex: 1 1 0;
+    min-width: 96px;
+    background: var(--tank-comp-bg);
+    border-right: 2px solid var(--tank-border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tank-comp:last-child { border-right: none; }
+
+  .tank-comp-head {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 6px;
+    text-align: center;
+    background: var(--tank-comp-head-bg);
+    color: var(--tank-comp-head-ink);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tank-comp-body {
+    padding: 10px 6px;
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .tank-comp-product {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+  }
+
+  .tank-comp-load {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .tank-comp-space {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .bar-track {
+    position: relative;
+    height: 7px;
+    background: var(--bar-track);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 2px 8px 8px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--bar-fill);
+  }
+
+  .tank-comp.slot-empty .tank-comp-product { background: var(--slot-empty-bg); color: var(--slot-empty-ink); }
+
+  .tank-comp.slot-0 .tank-comp-product { background: var(--p0); color: #fff; }
+  .tank-comp.slot-0 .bar-fill { background: var(--p0); }
+  .tank-comp.slot-1 .tank-comp-product { background: var(--p1); color: #fff; }
+  .tank-comp.slot-1 .bar-fill { background: var(--p1); }
+  .tank-comp.slot-2 .tank-comp-product { background: var(--p2); color: #fff; }
+  .tank-comp.slot-2 .bar-fill { background: var(--p2); }
+  .tank-comp.slot-3 .tank-comp-product { background: var(--p3); color: #fff; }
+  .tank-comp.slot-3 .bar-fill { background: var(--p3); }
+
+
+  @media screen {
+    html[data-theme="dark"] .tank-comp.slot-0 .tank-comp-product { background: var(--p0-bg); color: var(--p0); border: 1px solid var(--p0-border); }
+    html[data-theme="dark"] .tank-comp.slot-1 .tank-comp-product { background: var(--p1-bg); color: var(--p1); border: 1px solid var(--p1-border); }
+    html[data-theme="dark"] .tank-comp.slot-2 .tank-comp-product { background: var(--p2-bg); color: var(--p2); border: 1px solid var(--p2-border); }
+    html[data-theme="dark"] .tank-comp.slot-3 .tank-comp-product { background: var(--p3-bg); color: var(--p3); border: 1px solid var(--p3-border); }
+  }
+
+  .visual-caption {
+    text-align: center;
+    font-size: 12px;
+    color: var(--subtle);
+    margin-top: 4px;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .dot.p0 { background: var(--p0); }
+  .dot.p1 { background: var(--p1); }
+  .dot.p2 { background: var(--p2); }
+  .dot.p3 { background: var(--p3); }
+
+  .table-scroll { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    background: var(--soft-bg);
+    font-weight: 700;
+  }
+
+  td.num, th.num { text-align: right; }
+
+  tr.total-row td {
+    font-weight: 700;
+    background: var(--soft-bg);
+    border-top: 2px solid var(--line-strong);
+    border-bottom: none;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .badge.max { background: var(--badge-max-bg); color: var(--badge-max-ink); }
+  .badge.partial { background: var(--badge-partial-bg); color: var(--badge-partial-ink); }
+  .badge.empty { background: var(--badge-empty-bg); color: var(--badge-empty-ink); }
+  .badge.unusable { background: var(--badge-unusable-bg); color: var(--badge-unusable-ink); }
+
+  .subheading {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 18px 0 8px;
+  }
+
+  .fine-print {
+    font-size: 12.5px;
+    color: var(--subtle);
+    margin-top: 12px;
+  }
+
+  .suggestions-intro {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: var(--subtle);
+    line-height: 1.45;
+  }
+
+  .suggestions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .sugg-group {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--soft-bg);
+  }
+
+  .sugg-group h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .sugg-item {
+    background: var(--sugg-item-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .sugg-item + .sugg-item {
+    margin-top: 8px;
+  }
+
+  .sugg-item-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+    margin-bottom: 7px;
+  }
+
+  .sugg-label {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .sugg-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .sugg-total {
+    font-size: 12px;
+    color: var(--subtle);
+    font-weight: 600;
+  }
+
+  .sugg-amounts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 14.5px;
+    margin-bottom: 9px;
+  }
+
+  .sugg-amt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .sugg-item-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sugg-note {
+    font-size: 12px;
+    color: var(--subtle);
+  }
+
+  .sugg-unavailable {
+    margin: 0;
+    font-size: 13px;
+    color: var(--subtle);
+    background: var(--sugg-item-bg);
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    padding: 12px;
+    line-height: 1.45;
+  }
+
+  .fit-name {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .fit-comps {
+    font-size: 12px;
+    color: var(--subtle);
+    margin-top: 3px;
+  }
+
+  .fit-reason {
+    font-size: 12.5px;
+    color: var(--subtle);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+
+
+  tr.fit-row-selected td {
+    background: var(--selected-row-bg);
+  }
+
+  .banner:focus:not(:focus-visible) { outline: none; }
+
+  @media (max-width: 860px) {
+    .suggestions-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 520px) {
+    .sugg-item-bottom { align-items: stretch; flex-direction: column; }
+    .sugg-item-bottom .btn { width: 100%; }
+  }
+
+  @media print {
+    @page { margin: 0.5in; }
+    body { background: #fff; font-size: 12px; }
+    .container { padding: 0; max-width: none; }
+    .no-print, .action-bar, .btn, .custom-panel { display: none !important; }
+    .card { box-shadow: none; border-color: #94a3b8; break-inside: avoid; margin-bottom: 12px; padding: 0; }
+    .card > summary::before { display: none; }
+    .card > summary { padding: 8px 10px; }
+    .card-body { padding: 8px 10px 10px; }
+    .inputs-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    input, select { border: none; padding: 2px 0; font-weight: 600; }
+    .product-row { border: 1px solid #cbd5e1; break-inside: avoid; }
+    .tanker-visual { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .badge, .tank-comp-product, .bar-fill, .seg-btn { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .seg-option input:checked + .seg-btn { border-color: #334155; color: #0f172a; }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>Tanker Fuel Load Calculator</h1>
+        <p class="subtitle">Plan how to load 1–4 fuel products into a compartmentalized tanker truck.</p>
+      </div>
+      <button type="button" class="btn btn-theme no-print" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
+        <span id="themeIcon" aria-hidden="true">🌙</span>
+        <span id="themeLabel">Dark mode</span>
+      </button>
+    </div>
+    <div class="rule-pills">
+      <span class="pill" id="spaceRulePill">100 gal space left in every compartment</span>
+      <span class="pill">Used compartment holds at least 800 gal</span>
+      <span class="pill">0 gal allowed (empty compartment)</span>
+      <span class="pill">One product per compartment — no mixing</span>
+    </div>
+  </header>
+
+  <form id="calcForm" novalidate>
+    <div class="inputs-grid">
+      <details class="card" id="productsCard" open>
+        <summary><h2 id="productsHeading">Products <span class="hint-inline">1 to 4 products</span></h2></summary>
+        <div class="card-body">
+          <div id="productRows"></div>
+          <div class="card-actions">
+            <span class="muted-note" id="productCountNote" style="margin:0;">Leave any gallons blank to skip that product · Each entered product must be at least 800 gal.</span>
+          </div>
+        </div>
+      </details>
+
+      <details class="card" id="tankerCard" open>
+        <summary><h2 id="tankerHeading">Tanker</h2></summary>
+        <div class="card-body">
+          <label class="field-label" for="tankerSelect">Tanker type</label>
+          <select id="tankerSelect"></select>
+
+          <div class="space-toggle-wrap">
+            <span class="field-label" id="spaceLeftToggleLabel">Space left in compartments <span class="toggle-scope">(one setting for all)</span></span>
+            <div class="segmented-toggle" role="radiogroup" aria-labelledby="spaceLeftToggleLabel">
+              <label class="seg-option">
+                <input type="radio" name="spaceLeftGal" value="100" checked>
+                <span class="seg-btn">100 gal</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="spaceLeftGal" value="50">
+                <span class="seg-btn">50 gal</span>
+              </label>
+            </div>
+            <p class="muted-note space-toggle-note" id="spaceLeftNote">One toggle applied to all compartments. Max load = tank size − 100 gal.</p>
+          </div>
+
+          <div class="tanker-summary" id="tankerSummary"></div>
+
+          <div class="builtin-actions no-print" id="builtinActions" hidden>
+            <button type="button" class="btn btn-small" id="customizeCopyBtn">Customize a copy</button>
+            <span class="muted-note builtin-copy-note">Opens an editable copy in Custom mode; this built-in preset stays unchanged.</span>
+          </div>
+
+          <div class="custom-panel" id="customPanel" hidden>
+            <div class="custom-top">
+              <div>
+                <label class="field-label" for="customNameInput">Preset name</label>
+                <input type="text" id="customNameInput" placeholder="e.g., 4-Compartment 8,800 gal" maxlength="60">
+              </div>
+              <div>
+                <label class="field-label" for="compCountInput">Number of compartments</label>
+                <input type="number" id="compCountInput" min="1" max="5" step="1" value="5">
+              </div>
+            </div>
+            <div class="comp-inputs" id="compInputs"></div>
+            <p class="field-error" id="customError" hidden></p>
+            <div class="custom-buttons no-print">
+              <button type="button" class="btn btn-small" id="savePresetBtn">Save to dropdown</button>
+              <button type="button" class="btn btn-small" id="saveCopyBtn">Save as copy</button>
+              <button type="button" class="btn btn-small btn-danger-outline" id="deletePresetBtn" hidden>Delete preset</button>
+            </div>
+            <div class="inline-notice" id="presetNotice" aria-live="polite"></div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="action-bar no-print">
+      <button type="submit" class="btn btn-primary" id="calculateBtn">Calculate load plan</button>
+      <button type="button" class="btn" id="resetBtn">Reset</button>
+      <button type="button" class="btn" id="printBtn">Print load plan</button>
+    </div>
+  </form>
+
+  <section id="resultsSection" aria-label="Load results">
+    <div id="statusBanner" class="banner info" aria-live="polite" tabindex="-1"></div>
+    <div id="resultsContent"></div>
+    <details class="card" id="suggestionsCard">
+      <summary><h2>Suggested gallon combinations <span class="hint-inline">For 2–4 products · 8,500–8,800 gal total</span></h2></summary>
+      <div class="card-body">
+        <p class="suggestions-intro" id="suggestionsIntro"></p>
+        <div class="suggestions-grid" id="suggestionsGrid"></div>
+        <p class="fine-print" id="suggestionsFootnote"></p>
+      </div>
+    </details>
+    <details class="card" id="presetFitCard" open>
+      <summary><h2>Tanker preset fit check <span class="hint-inline">All presets at current space-left setting</span></h2></summary>
+      <div class="card-body">
+        <p class="suggestions-intro" id="presetFitIntro"></p>
+        <div class="table-scroll" id="presetFitTableWrap"></div>
+        <p class="fine-print" id="presetFitFootnote"></p>
+      </div>
+    </details>
+    <details class="card" id="referenceCard">
+      <summary><h2>Tanker compartment reference</h2></summary>
+      <div class="card-body">
+        <div class="table-scroll" id="referenceTableWrap"></div>
+        <p class="fine-print" id="referenceFootnote"></p>
+      </div>
+    </details>
+  </section>
+</div>
+
+<script>
+// === SOLVER START ===
+const ULLAGE_GAL = 100;
+const SPACE_LEFT_OPTIONS = [100, 50];
+const MIN_LOAD_GAL = 800;
+const MIN_SUGGESTED_TOTAL_GAL = 8500;
+const MAX_SUGGESTED_TOTAL_GAL = 8800;
+const MAX_PRODUCTS = 4;
+const MAX_COMPARTMENTS = 5;
+const EPS = 1e-6;
+
+function sumValues(arr) {
+  let s = 0;
+  for (let i = 0; i < arr.length; i++) s += arr[i];
+  return s;
+}
+
+function getUsableCapacities(nominalCaps, ullageGal) {
+  const ullage = (ullageGal === undefined || ullageGal === null) ? ULLAGE_GAL : Number(ullageGal);
+  return nominalCaps.map(function (c) { return c - ullage; });
+}
+
+// Generates size-m combinations of arr, in lexicographic order of positions.
+function* combinationsInOrder(arr, m) {
+  const n = arr.length;
+  if (m === 0) { yield []; return; }
+  if (m > n) return;
+  const idx = [];
+  for (let i = 0; i < m; i++) idx.push(i);
+  while (true) {
+    const out = [];
+    for (let i = 0; i < m; i++) out.push(arr[idx[i]]);
+    yield out;
+    let pos = m - 1;
+    while (pos >= 0 && idx[pos] === n - m + pos) pos--;
+    if (pos < 0) break;
+    idx[pos]++;
+    for (let j = pos + 1; j < m; j++) idx[j] = idx[j - 1] + 1;
+  }
+}
+
+// For a fixed set of compartments assigned to ONE product, find loads in
+// [MIN_LOAD_GAL, maxUsable] summing exactly to demand with the fewest partial compartments.
+// A compartment is "partial" when loaded below its max usable load (and therefore
+// has more space left than the minimum ullage). Returns null if group cannot hold demand.
+function allocateGroup(sortedIndices, demand, usableCaps) {
+  const k = sortedIndices.length;
+  if (k === 0) return null;
+  if (k * MIN_LOAD_GAL > demand + EPS) return null;
+
+  let touchedCap = 0;
+  for (let t = 0; t < k; t++) {
+    const cap = usableCaps[sortedIndices[t]];
+    if (cap < MIN_LOAD_GAL - EPS) return null;
+    touchedCap += cap;
+  }
+  if (touchedCap < demand - EPS) return null;
+
+  // Prefer partial loads in later compartments (higher index).
+  const desc = sortedIndices.slice().sort(function (a, b) { return b - a; });
+
+  for (let m = 0; m <= k; m++) {
+    for (const combo of combinationsInOrder(desc, m)) {
+      const rSet = new Set(combo);
+      let fullSum = 0;
+      for (let t = 0; t < k; t++) {
+        const i = sortedIndices[t];
+        if (!rSet.has(i)) fullSum += usableCaps[i];
+      }
+      const r = demand - fullSum;
+      const loadMap = {};
+
+      if (m === 0) {
+        if (Math.abs(r) > EPS) continue;
+        for (let t = 0; t < k; t++) {
+          const i = sortedIndices[t];
+          loadMap[i] = usableCaps[i];
+        }
+      } else {
+        let rCapSum = 0;
+        for (let j = 0; j < combo.length; j++) rCapSum += usableCaps[combo[j]];
+        if (r < m * MIN_LOAD_GAL - EPS || r > rCapSum + EPS) continue;
+
+        const rAsc = Array.from(rSet).sort(function (a, b) { return a - b; });
+        for (let t = 0; t < k; t++) {
+          const i = sortedIndices[t];
+          loadMap[i] = rSet.has(i) ? MIN_LOAD_GAL : usableCaps[i];
+        }
+        let extra = Math.max(0, r - m * MIN_LOAD_GAL);
+        for (let j = 0; j < rAsc.length && extra > 0; j++) {
+          const i = rAsc[j];
+          const room = usableCaps[i] - MIN_LOAD_GAL;
+          const add = Math.min(room, extra);
+          loadMap[i] += add;
+          extra -= add;
+        }
+
+        let sumLoads = 0;
+        for (let t = 0; t < k; t++) sumLoads += loadMap[sortedIndices[t]];
+        const diff = demand - sumLoads;
+        if (Math.abs(diff) > 1e-12) {
+          for (let j = rAsc.length - 1; j >= 0; j--) {
+            const i = rAsc[j];
+            const nl = loadMap[i] + diff;
+            if (nl >= MIN_LOAD_GAL - EPS && nl <= usableCaps[i] + EPS) {
+              loadMap[i] = nl;
+              break;
+            }
+          }
+        }
+      }
+
+      let checkSum = 0, partials = 0, valid = true;
+      for (let t = 0; t < k; t++) {
+        const i = sortedIndices[t];
+        const l = loadMap[i];
+        checkSum += l;
+        if (l < MIN_LOAD_GAL - 1e-4 || l > usableCaps[i] + 1e-4) { valid = false; break; }
+        if (l < usableCaps[i] - EPS) partials++;
+      }
+      if (!valid || Math.abs(checkSum - demand) > 1e-4) continue;
+      return { loadMap: loadMap, partials: partials, touchedCap: touchedCap, count: k };
+    }
+  }
+  return null;
+}
+
+// Which numbers of compartments could hold this single product on their own,
+// ignoring other products? Returns ascending array of feasible compartment counts.
+function getIndividuallyFeasibleCounts(demand, usableCaps) {
+  const loadableCaps = [];
+  for (let i = 0; i < usableCaps.length; i++) {
+    if (usableCaps[i] >= MIN_LOAD_GAL - EPS) loadableCaps.push(usableCaps[i]);
+  }
+  loadableCaps.sort(function (a, b) { return b - a; });
+  const out = [];
+  let topSum = 0;
+  for (let k = 1; k <= loadableCaps.length; k++) {
+    topSum += loadableCaps[k - 1];
+    if (k * MIN_LOAD_GAL > demand + EPS) break;
+    if (topSum >= demand - EPS) out.push(k);
+  }
+  return out;
+}
+
+function joinCountsList(counts) {
+  if (counts.length === 0) return 'none';
+  if (counts.length === 1) return String(counts[0]);
+  if (counts.length === 2) return counts[0] + ' or ' + counts[1];
+  return counts.slice(0, -1).join(', ') + ', or ' + counts[counts.length - 1];
+}
+
+// Exact search over compartment-to-product assignments (or empty = -1).
+// Priority 1: fewest partial compartments.
+// Priority 2: fewest total compartments used (simpler loading).
+// Priority 3: products in contiguous compartment blocks.
+// Priority 4: earlier products listed take earlier compartments.
+function solveLoadPlan(nominalCaps, productDemands, productNames, ullageGal, slotIndices) {
+  const N = nominalCaps.length;
+  const P = productDemands.length;
+  const slots = Array.isArray(slotIndices) && slotIndices.length === P
+    ? slotIndices
+    : productDemands.map(function (_, i) { return i; });
+  const ullage = (ullageGal === undefined || ullageGal === null) ? ULLAGE_GAL : Number(ullageGal);
+
+  if (!Number.isFinite(ullage) || ullage < 0) {
+    return { ok: false, code: 'invalid_tanker', message: 'Space left per compartment must be a non-negative number.' };
+  }
+  if (N < 1 || N > MAX_COMPARTMENTS) {
+    return { ok: false, code: 'invalid_tanker', message: 'Tanker must have between 1 and ' + MAX_COMPARTMENTS + ' compartments.' };
+  }
+  for (let i = 0; i < N; i++) {
+    if (!Number.isFinite(nominalCaps[i]) || nominalCaps[i] <= ullage) {
+      return { ok: false, code: 'invalid_tanker', compartmentIndex: i, message: 'Compartment ' + (i + 1) + ' capacity must be greater than ' + ullage + ' gal so it can keep ' + ullage + ' gal of space left.' };
+    }
+  }
+  if (P < 1 || P > MAX_PRODUCTS) {
+    return { ok: false, code: 'invalid', message: 'Enter between 1 and ' + MAX_PRODUCTS + ' products.' };
+  }
+  for (let p = 0; p < P; p++) {
+    const v = productDemands[p];
+    if (!Number.isFinite(v) || v < MIN_LOAD_GAL - EPS) {
+      const label = (productNames && productNames[p]) ? productNames[p] : ('Product ' + (p + 1));
+      return { ok: false, code: 'invalid_product', productIndex: p, message: label + ' must be at least ' + MIN_LOAD_GAL + ' gal. Every compartment that contains product needs at least ' + MIN_LOAD_GAL + ' gal, and products cannot share a compartment.' };
+    }
+  }
+
+  const usableCaps = getUsableCapacities(nominalCaps, ullage);
+  const totalDemand = sumValues(productDemands);
+  const isLoadable = usableCaps.map(function (u) { return u >= MIN_LOAD_GAL - EPS; });
+  const positions = [];
+  let totalLoadableCap = 0;
+  for (let i = 0; i < N; i++) {
+    if (isLoadable[i]) {
+      positions.push(i);
+      totalLoadableCap += usableCaps[i];
+    }
+  }
+
+  if (totalDemand > totalLoadableCap + EPS) {
+    return {
+      ok: false,
+      code: 'over_capacity',
+      totalDemand: totalDemand,
+      totalLoadableCap: totalLoadableCap,
+      overBy: totalDemand - totalLoadableCap,
+      message: 'Requested products total ' + totalDemand + ' gal, which exceeds the tanker’s maximum working load of ' + totalLoadableCap + ' gal (already reserving ' + ullage + ' gal of space per usable compartment).'
+    };
+  }
+
+  for (let p = 0; p < P; p++) {
+    const feasibleCounts = getIndividuallyFeasibleCounts(productDemands[p], usableCaps);
+    if (feasibleCounts.length === 0) {
+      return {
+        ok: false,
+        code: 'product_cannot_fit',
+        productIndex: p,
+        message: (productNames && productNames[p] ? productNames[p] : ('Product ' + (p + 1))) + ' (' + productDemands[p] + ' gal) cannot be placed in this tanker under the compartment size and ' + MIN_LOAD_GAL + '-gal minimum rules.',
+        perProduct: productDemands.map(function (d, idx) {
+          return { name: (productNames && productNames[idx]) || ('Product ' + (idx + 1)), demand: d, counts: getIndividuallyFeasibleCounts(d, usableCaps) };
+        })
+      };
+    }
+  }
+
+  const suffixCap = new Array(positions.length + 1).fill(0);
+  for (let d = positions.length - 1; d >= 0; d--) {
+    suffixCap[d] = suffixCap[d + 1] + usableCaps[positions[d]];
+  }
+
+  const assign = new Array(N).fill(-1);
+  const groupMasks = new Array(P).fill(0);
+  const groupCapSum = new Array(P).fill(0);
+  const groupCount = new Array(P).fill(0);
+  const groupMemo = new Map();
+  const maskStride = 1 << N;
+
+  let best = null;
+
+  function getGroupAlloc(p, mask) {
+    const key = p * maskStride + mask;
+    if (groupMemo.has(key)) return groupMemo.get(key);
+    const indices = [];
+    for (let i = 0; i < N; i++) {
+      if (mask & (1 << i)) indices.push(i);
+    }
+    const res = indices.length === 0 ? null : allocateGroup(indices, productDemands[p], usableCaps);
+    groupMemo.set(key, res);
+    return res;
+  }
+
+  function betterOnTieLex(assignArr) {
+    if (!best) return true;
+    for (let i = 0; i < N; i++) {
+      const a = assignArr[i] === -1 ? P : assignArr[i];
+      const b = best.lex[i] === -1 ? P : best.lex[i];
+      if (a !== b) return a < b;
+    }
+    return false;
+  }
+
+  function evaluateLeaf() {
+    const allocs = new Array(P);
+    let totalPartials = 0;
+    let touchedCount = 0;
+    let totalGaps = 0;
+
+    for (let p = 0; p < P; p++) {
+      if (groupCount[p] === 0) return;
+      const alloc = getGroupAlloc(p, groupMasks[p]);
+      if (!alloc) return;
+      allocs[p] = alloc;
+      totalPartials += alloc.partials;
+      touchedCount += alloc.count;
+    }
+
+    if (best && (totalPartials > best.totalPartials || (totalPartials === best.totalPartials && touchedCount > best.touchedCount))) return;
+
+    // Contiguity gaps (0 = each product's compartments form one consecutive block)
+    for (let p = 0; p < P; p++) {
+      let first = -1, last = -1;
+      const m = groupMasks[p];
+      for (let i = 0; i < N; i++) {
+        if (m & (1 << i)) { if (first === -1) first = i; last = i; }
+      }
+      totalGaps += (last - first + 1) - groupCount[p];
+    }
+
+    if (best && totalPartials === best.totalPartials && touchedCount === best.touchedCount && totalGaps > best.totalGaps) return;
+
+    const isTieSoFar = best && totalPartials === best.totalPartials && touchedCount === best.touchedCount && totalGaps === best.totalGaps;
+    if (isTieSoFar && !betterOnTieLex(assign)) return;
+
+    best = {
+      totalPartials: totalPartials,
+      touchedCount: touchedCount,
+      totalGaps: totalGaps,
+      lex: assign.slice(),
+      allocs: allocs
+    };
+  }
+
+  function dfs(depth) {
+    if (depth === positions.length) {
+      evaluateLeaf();
+      return;
+    }
+    const remCap = suffixCap[depth];
+    for (let q = 0; q < P; q++) {
+      if (groupCapSum[q] + remCap < productDemands[q] - EPS) return;
+    }
+
+    const c = positions[depth];
+    const capC = usableCaps[c];
+
+    for (let p = 0; p < P; p++) {
+      const nc = groupCount[p] + 1;
+      if (nc * MIN_LOAD_GAL > productDemands[p] + EPS) continue;
+      assign[c] = p;
+      groupMasks[p] |= (1 << c);
+      groupCapSum[p] += capC;
+      groupCount[p] = nc;
+      dfs(depth + 1);
+      groupCount[p] = nc - 1;
+      groupCapSum[p] -= capC;
+      groupMasks[p] &= ~(1 << c);
+      assign[c] = -1;
+    }
+
+    // Empty compartment (0 gal)
+    dfs(depth + 1);
+  }
+
+  dfs(0);
+
+  if (!best) {
+    const perProduct = productDemands.map(function (d, idx) {
+      return { name: (productNames && productNames[idx]) || ('Product ' + (idx + 1)), demand: d, counts: getIndividuallyFeasibleCounts(d, usableCaps) };
+    });
+    return {
+      ok: false,
+      code: 'no_layout',
+      totalDemand: totalDemand,
+      totalLoadableCap: totalLoadableCap,
+      perProduct: perProduct,
+      message: 'These product amounts fit within the tanker’s total working capacity on paper, but no arrangement satisfies all compartment rules at the same time.'
+    };
+  }
+
+  const loads = new Array(N).fill(0);
+  const compProduct = new Array(N).fill(-1);
+  const productsSummary = [];
+
+  for (let p = 0; p < P; p++) {
+    const alloc = best.allocs[p];
+    const compNums = [];
+    for (const key of Object.keys(alloc.loadMap)) {
+      const i = Number(key);
+      loads[i] = alloc.loadMap[i];
+      compProduct[i] = slots[p];
+      compNums.push(i + 1);
+    }
+    compNums.sort(function (a, b) { return a - b; });
+    let allocated = 0;
+    for (let j = 0; j < compNums.length; j++) allocated += loads[compNums[j] - 1];
+    productsSummary.push({
+      index: slots[p],
+      name: (productNames && productNames[p]) || ('Product ' + (p + 1)),
+      requested: productDemands[p],
+      allocated: allocated,
+      compartments: compNums,
+      partialCount: alloc.partials,
+      maxLoadCount: compNums.length - alloc.partials
+    });
+  }
+
+  const compartments = nominalCaps.map(function (nom, i) {
+    const load = loads[i];
+    const maxLoad = usableCaps[i];
+    const status = load <= EPS ? 'empty' : (load >= maxLoad - EPS ? 'max' : 'partial');
+    return {
+      number: i + 1,
+      nominal: nom,
+      maxLoad: maxLoad,
+      load: status === 'empty' ? 0 : load,
+      spaceLeft: nom - (status === 'empty' ? 0 : load),
+      productIndex: status === 'empty' ? -1 : compProduct[i],
+      status: status,
+      loadable: isLoadable[i]
+    };
+  });
+
+  let usedCount = 0, partialCount = 0, maxLoadCount = 0;
+  for (let i = 0; i < N; i++) {
+    if (compartments[i].status !== 'empty') usedCount++;
+    if (compartments[i].status === 'partial') partialCount++;
+    if (compartments[i].status === 'max') maxLoadCount++;
+  }
+
+  return {
+    ok: true,
+    ullageGal: ullage,
+    compartments: compartments,
+    productsSummary: productsSummary,
+    totalLoaded: totalDemand,
+    totalNominal: sumValues(nominalCaps),
+    totalWorkingCapacity: totalLoadableCap,
+    allWorkingCapacity: sumValues(usableCaps),
+    totalSpaceLeft: sumValues(nominalCaps) - totalDemand,
+    usedCount: usedCount,
+    emptyCount: N - usedCount,
+    partialCount: partialCount,
+    maxLoadCount: maxLoadCount
+  };
+}
+function generateSuggestedCombinations(nominalCaps, ullageGal) {
+  const ullage = (ullageGal === undefined || ullageGal === null) ? ULLAGE_GAL : Number(ullageGal);
+  const caps = (nominalCaps || []).map(Number);
+  if (!Number.isFinite(ullage) || ullage < 0 || caps.length < 1 || caps.length > MAX_COMPARTMENTS ||
+      caps.some(function (c) { return !Number.isFinite(c) || c <= ullage; })) {
+    return { ok: false, ullageGal: ullage, groups: [] };
+  }
+
+  const solverNames = ['Product 1', 'Product 2', 'Product 3', 'Product 4'];
+  const minTotal = MIN_SUGGESTED_TOTAL_GAL;
+  const maxTotal = MAX_SUGGESTED_TOTAL_GAL;
+  const usableCaps = getUsableCapacities(caps, ullage);
+  const loadablePos = [];
+  for (let i = 0; i < caps.length; i++) {
+    if (usableCaps[i] >= MIN_LOAD_GAL - EPS) loadablePos.push(i);
+  }
+  const m = loadablePos.length;
+  const W = loadablePos.reduce(function (s, i) { return s + usableCaps[i]; }, 0);
+  const maxAllowedTotal = Math.min(W, maxTotal);
+
+  function cleanNum(v) {
+    const r = Math.round(v * 100) / 100;
+    return Math.abs(r - Math.round(r)) < 1e-6 ? Math.round(r) : r;
+  }
+  function fmtNum(v) {
+    return cleanNum(v).toLocaleString('en-US');
+  }
+  function roundToStep(v, step) {
+    return Math.round(v / step) * step;
+  }
+  function canonDemands(arr) {
+    return arr.map(cleanNum).sort(function (a, b) { return b - a; });
+  }
+  function keyOf(demands) {
+    return canonDemands(demands).join('|');
+  }
+  function spreadRatio(demands) {
+    const total = demands.reduce(function (s, d) { return s + d; }, 0);
+    if (total <= 0) return 0;
+    return (Math.max.apply(null, demands) - Math.min.apply(null, demands)) / total;
+  }
+
+  // Solve and verify a candidate. Every suggestion must total within [minTotal, maxTotal]
+  // and never exceed tanker max working load W.
+  function verify(demands) {
+    if (!demands || demands.length === 0 || demands.length > MAX_PRODUCTS) return null;
+    const clean = demands.map(cleanNum);
+    let sum = 0;
+    for (let i = 0; i < clean.length; i++) {
+      if (!Number.isFinite(clean[i]) || clean[i] < MIN_LOAD_GAL - EPS) return null;
+      sum += clean[i];
+    }
+    if (sum < minTotal - EPS || sum > maxTotal + EPS || sum > W + EPS) return null;
+    const names = solverNames.slice(0, clean.length);
+    const res = solveLoadPlan(caps, clean, names, ullage);
+    if (!res.ok) return null;
+    const finalDemands = res.productsSummary.map(function (p) { return cleanNum(p.requested); });
+    const finalTotal = cleanNum(res.totalLoaded);
+    if (finalTotal < minTotal - EPS || finalTotal > maxTotal + EPS || finalTotal > W + EPS) return null;
+    const allMult100 = finalDemands.every(function (d) { return Math.abs(d / 100 - Math.round(d / 100)) < 1e-6; });
+    const allMult50 = finalDemands.every(function (d) { return Math.abs(d / 50 - Math.round(d / 50)) < 1e-6; });
+    return {
+      key: keyOf(finalDemands),
+      demands: finalDemands.slice().sort(function (a, b) { return b - a; }),
+      total: finalTotal,
+      partialCount: res.partialCount,
+      usedCount: res.usedCount,
+      maxLoadCount: res.maxLoadCount,
+      allMult100: allMult100,
+      allMult50: allMult50,
+      workingPct: W > 0 ? Math.round((res.totalLoaded / W) * 1000) / 10 : 0
+    };
+  }
+
+  // Enumerate assignments of loadable compartments to k labeled non-empty groups or -1 (left empty),
+  // using restricted-growth group labels so set partitions are visited once (no label permutations).
+  function enumerateSubPartitions(k, cb) {
+    const assign = new Array(m).fill(-2);
+    const counts = new Array(k).fill(0);
+    function dfs(pos, nonEmptyCount) {
+      if (pos === m) {
+        if (nonEmptyCount !== k) return;
+        const groups = [];
+        for (let g = 0; g < k; g++) groups.push([]);
+        for (let i = 0; i < m; i++) {
+          if (assign[i] >= 0) groups[assign[i]].push(loadablePos[i]);
+        }
+        cb(groups);
+        return;
+      }
+      for (let g = 0; g <= nonEmptyCount && g < k; g++) {
+        assign[pos] = g;
+        const added = counts[g] === 0 ? 1 : 0;
+        counts[g]++;
+        dfs(pos + 1, nonEmptyCount + added);
+        counts[g]--;
+      }
+      if ((m - pos - 1) + nonEmptyCount >= k) {
+        assign[pos] = -1;
+        dfs(pos + 1, nonEmptyCount);
+      }
+      assign[pos] = -2;
+    }
+    dfs(0, 0);
+  }
+
+  function buildGroup(k) {
+    const group = { productCount: k, available: true, reason: '', items: [] };
+    if (W < minTotal - EPS) {
+      group.available = false;
+      group.reason = 'This tanker’s max working load is ' + fmtNum(W) + ' gal at ' + fmtNum(ullage) +
+        ' gal space left per compartment. Suggested combinations must total between ' + fmtNum(minTotal) +
+        ' and ' + fmtNum(maxTotal) + ' gal, so they need a tanker with a max working load of at least ' + fmtNum(minTotal) + ' gal.';
+      return group;
+    }
+    if (m < k) {
+      group.available = false;
+      group.reason = 'This tanker has ' + m + ' loadable compartment' + (m === 1 ? '' : 's') +
+        ' (max load ≥ ' + MIN_LOAD_GAL + ' gal). Products cannot share a compartment, so ' + k +
+        '-product loads need at least ' + k + ' loadable compartments.';
+      return group;
+    }
+
+    // Upper slot 1 sums when full tanker capacity fits within maxTotal.
+    let bestFullSums = null;
+    let bestFullMeta = null;
+    if (W <= maxTotal + EPS) {
+      enumerateSubPartitions(k, function (groups) {
+        const sums = groups.map(function (g) {
+          return g.reduce(function (s, idx) { return s + usableCaps[idx]; }, 0);
+        });
+        const sumTotal = sums.reduce(function (a, b) { return a + b; }, 0);
+        if (Math.abs(sumTotal - W) > EPS) return;
+        const spread = Math.max.apply(null, sums) - Math.min.apply(null, sums);
+        let gaps = 0;
+        for (let j = 0; j < groups.length; j++) {
+          gaps += (groups[j][groups[j].length - 1] - groups[j][0] + 1) - groups[j].length;
+        }
+        if (!bestFullMeta || spread < bestFullMeta.spread - EPS ||
+            (Math.abs(spread - bestFullMeta.spread) <= EPS && gaps < bestFullMeta.gaps)) {
+          bestFullMeta = { spread: spread, gaps: gaps };
+          bestFullSums = sums;
+        }
+      });
+    }
+
+    // Build one deduplicated pool of verified candidates (each unique multiset solved at most once).
+    const poolMap = new Map();
+    function tryCandidate(raw) {
+      if (!raw || raw.length !== k) return;
+      const key = keyOf(raw);
+      if (poolMap.has(key)) return;
+      poolMap.set(key, null);
+      const item = verify(raw);
+      if (item) poolMap.set(item.key, item);
+    }
+
+    // Target totals inside [minTotal, maxAllowedTotal], multiples of 50.
+    const targets = [];
+    for (let T = minTotal; T <= maxAllowedTotal + EPS; T += 50) targets.push(T);
+    const wFloorTarget = Math.floor(maxAllowedTotal / 50) * 50;
+    if (wFloorTarget >= minTotal - EPS && targets.indexOf(wFloorTarget) === -1) targets.push(wFloorTarget);
+
+    // Source A: compartment-group sums (subsets or all loadable compartments) and projections
+    // of those group sums onto target totals inside [minTotal, maxAllowedTotal].
+    enumerateSubPartitions(k, function (groups) {
+      const sums = groups.map(function (g) {
+        return g.reduce(function (s, idx) { return s + usableCaps[idx]; }, 0);
+      });
+      const rSum = sums.reduce(function (a, b) { return a + b; }, 0);
+      tryCandidate(sums);
+
+      const maxIdx = sums.indexOf(Math.max.apply(null, sums));
+      const minIdx = sums.indexOf(Math.min.apply(null, sums));
+
+      for (let t = 0; t < targets.length; t++) {
+        const T = targets[t];
+        if (Math.abs(rSum - T) > 1200) continue; // stay close to natural compartment proportions
+
+        // 1) Adjust only the largest group to reach T
+        const adjLargest = sums.slice();
+        adjLargest[maxIdx] += (T - rSum);
+        tryCandidate(adjLargest);
+
+        // 2) Adjust only the smallest group to reach T
+        const adjSmallest = sums.slice();
+        adjSmallest[minIdx] += (T - rSum);
+        tryCandidate(adjSmallest);
+
+        // 3) Distribute difference proportionally, rounded to 50
+        for (let st = 0; st < 2; st++) {
+          const step = st === 0 ? 50 : 100;
+          const prop = sums.map(function (s) {
+            return roundToStep(rSum > 0 ? s * (T / rSum) : T / k, step);
+          });
+          tryCandidate(prop);
+
+          // Spread difference evenly rounded to step
+          const even = sums.map(function (s) { return s + roundToStep((T - rSum) / k, step); });
+          tryCandidate(even);
+        }
+      }
+    });
+
+    const balRatios = k === 2
+      ? [[0.5, 0.5], [0.52, 0.48], [0.48, 0.52], [0.55, 0.45], [0.45, 0.55], [0.58, 0.42], [0.6, 0.4]]
+      : k === 3
+        ? [[1/3, 1/3, 1/3], [0.35, 0.33, 0.32], [0.34, 0.33, 0.33], [0.36, 0.34, 0.3], [0.38, 0.32, 0.3], [0.4, 0.35, 0.25], [0.4, 0.33, 0.27], [0.38, 0.34, 0.28]]
+        : [[0.25, 0.25, 0.25, 0.25], [0.27, 0.23, 0.25, 0.25], [0.26, 0.26, 0.24, 0.24], [0.28, 0.24, 0.24, 0.24], [0.3, 0.23, 0.23, 0.24], [0.3, 0.25, 0.225, 0.225]];
+    const evRatios = k === 2
+      ? [[0.5, 0.5], [0.55, 0.45], [0.45, 0.55], [0.6, 0.4], [0.4, 0.6], [0.65, 0.35], [0.7, 0.3], [0.62, 0.38]]
+      : k === 3
+        ? [[1/3, 1/3, 1/3], [0.4, 0.35, 0.25], [0.4, 0.4, 0.2], [0.45, 0.3, 0.25], [0.5, 0.3, 0.2], [0.5, 0.25, 0.25], [0.45, 0.35, 0.2], [0.55, 0.25, 0.2]]
+        : [[0.25, 0.25, 0.25, 0.25], [0.3, 0.2, 0.25, 0.25], [0.3, 0.25, 0.2, 0.25], [0.35, 0.2, 0.2, 0.25], [0.35, 0.25, 0.2, 0.2], [0.4, 0.2, 0.2, 0.2], [0.325, 0.275, 0.2, 0.2]];
+
+    // Source B: balanced & clean ratio templates across target totals in [minTotal, maxAllowedTotal].
+    const allRatios = balRatios.concat(evRatios);
+    for (let s = 0; s < 2; s++) {
+      const step = s === 0 ? 100 : 50;
+      for (let t = 0; t < targets.length; t++) {
+        for (let r = 0; r < allRatios.length; r++) {
+          const raw = allRatios[r].map(function (ratio) { return roundToStep(targets[t] * ratio, step); });
+          tryCandidate(raw);
+        }
+      }
+    }
+
+    // Source C: multiples of 50 near the middle of the window for extra variety.
+    for (let t = 0; t < targets.length; t++) {
+      const T = targets[t];
+      if (k === 2) {
+        for (let d1 = Math.ceil(T / 2 / 50) * 50 - 400; d1 <= T - MIN_LOAD_GAL; d1 += 50) {
+          if (d1 >= MIN_LOAD_GAL) tryCandidate([d1, T - d1]);
+        }
+      } else if (k === 3) {
+        const base = Math.round(T / 3 / 50) * 50;
+        for (let d1 = base - 300; d1 <= base + 300; d1 += 50) {
+          for (let d2 = base - 200; d2 <= base + 200; d2 += 50) {
+            const d3 = T - d1 - d2;
+            if (d1 >= MIN_LOAD_GAL && d2 >= MIN_LOAD_GAL && d3 >= MIN_LOAD_GAL) tryCandidate([d1, d2, d3]);
+          }
+        }
+      } else {
+        const base = Math.round(T / k / 50) * 50;
+        const span = 200;
+        function buildNearEqual(prefix, slotsLeft, remaining) {
+          if (slotsLeft === 1) {
+            if (remaining >= MIN_LOAD_GAL) tryCandidate(prefix.concat([remaining]));
+            return;
+          }
+          const lo = Math.max(MIN_LOAD_GAL, base - span);
+          const hi = Math.min(remaining - (slotsLeft - 1) * MIN_LOAD_GAL, base + span);
+          for (let v = lo; v <= hi; v += 50) {
+            buildNearEqual(prefix.concat([v]), slotsLeft - 1, remaining - v);
+          }
+        }
+        buildNearEqual([], k, T);
+      }
+    }
+
+    const pool = Array.from(poolMap.values()).filter(Boolean);
+    const usedKeys = new Set();
+
+    function pushItem(kind, label, note, item) {
+      if (!item || usedKeys.has(item.key)) return false;
+      usedKeys.add(item.key);
+      group.items.push({
+        kind: kind, label: label, note: note,
+        demands: item.demands, total: item.total, partialCount: item.partialCount,
+        usedCount: item.usedCount, maxLoadCount: item.maxLoadCount, workingPct: item.workingPct
+      });
+      return true;
+    }
+
+    // Slot 1: Full tank if W <= 8,800 and solvable at W; otherwise Near full (highest total <= 8,800).
+    let upperItem = null;
+    if (bestFullSums) {
+      upperItem = verify(bestFullSums);
+      if (upperItem) {
+        pushItem('full', 'Full tank', 'Every used compartment at max load', upperItem);
+      }
+    }
+    if (!upperItem) {
+      const nearSorted = pool.slice().sort(function (a, b) {
+        if (Math.abs(a.total - maxAllowedTotal) !== Math.abs(b.total - maxAllowedTotal)) {
+          return Math.abs(a.total - maxAllowedTotal) - Math.abs(b.total - maxAllowedTotal);
+        }
+        if (a.partialCount !== b.partialCount) return a.partialCount - b.partialCount;
+        return spreadRatio(a.demands) - spreadRatio(b.demands);
+      });
+      for (let i = 0; i < nearSorted.length; i++) {
+        if (!usedKeys.has(nearSorted[i].key)) {
+          upperItem = nearSorted[i];
+          pushItem('nearfull', 'Near full', 'High fill within ' + fmtNum(maxTotal) + '-gal limit', nearSorted[i]);
+          break;
+        }
+      }
+    }
+
+    // Slot 2: Balanced — fewest partial compartments, then closest to even split, then highest total.
+    const balSorted = pool.slice().sort(function (a, b) {
+      if (a.partialCount !== b.partialCount) return a.partialCount - b.partialCount;
+      const sa = spreadRatio(a.demands), sb = spreadRatio(b.demands);
+      if (Math.abs(sa - sb) > 1e-6) return sa - sb;
+      return b.total - a.total;
+    });
+    for (let i = 0; i < balSorted.length; i++) {
+      if (!usedKeys.has(balSorted[i].key)) {
+        pushItem('balanced', 'Balanced', 'Even split across products', balSorted[i]);
+        break;
+      }
+    }
+
+    // Slot 3: Everyday — clean rounded amounts (multiples of 100/50), few partials, reasonable split.
+    const evIdeal = Math.min(maxAllowedTotal, 8650);
+    function evScore(a) {
+      const cleanRank = a.allMult100 ? 0 : (a.allMult50 ? 0.6 : 1.4);
+      return a.partialCount * 2 + cleanRank + Math.abs(a.total - evIdeal) / 50 + spreadRatio(a.demands) * 4;
+    }
+    const evSorted = pool.slice().sort(function (a, b) {
+      const diff = evScore(a) - evScore(b);
+      if (Math.abs(diff) > 1e-6) return diff;
+      return b.total - a.total;
+    });
+    for (let i = 0; i < evSorted.length; i++) {
+      if (!usedKeys.has(evSorted[i].key)) {
+        pushItem('everyday', 'Everyday', 'Rounded gallon amounts', evSorted[i]);
+        break;
+      }
+    }
+
+    // Last-resort lazy pass for tight tanks that still have < 3 distinct combos (all within [minTotal, maxTotal]).
+    if (group.items.length < 3) {
+      const lazyCandidates = [];
+      for (let t = 0; t < targets.length; t++) {
+        const T = targets[t];
+        if (k === 2) {
+          const pairs = [];
+          for (let d1 = MIN_LOAD_GAL; d1 <= T - MIN_LOAD_GAL; d1 += 25) pairs.push([d1, T - d1]);
+          pairs.sort(function (a, b) { return Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]); });
+          pairs.forEach(function (p) { lazyCandidates.push(p); });
+        } else if (k === 3) {
+          const triples = [];
+          for (let d1 = MIN_LOAD_GAL; d1 <= T - 2 * MIN_LOAD_GAL; d1 += 25) {
+            for (let d2 = MIN_LOAD_GAL; d2 <= T - d1 - MIN_LOAD_GAL; d2 += 50) {
+              const d3 = T - d1 - d2;
+              if (d3 >= MIN_LOAD_GAL) triples.push([d1, d2, d3]);
+            }
+          }
+          triples.sort(function (a, b) { return spreadRatio(a) - spreadRatio(b); });
+          triples.forEach(function (tr) { lazyCandidates.push(tr); });
+        } else {
+          const base = Math.round(T / k / 50) * 50;
+          const span = 200;
+          const combos = [];
+          function buildLazy(prefix, slotsLeft, remaining) {
+            if (slotsLeft === 1) {
+              if (remaining >= MIN_LOAD_GAL) combos.push(prefix.concat([remaining]));
+              return;
+            }
+            const lo = Math.max(MIN_LOAD_GAL, base - span);
+            const hi = Math.min(remaining - (slotsLeft - 1) * MIN_LOAD_GAL, base + span);
+            for (let v = lo; v <= hi; v += 50) buildLazy(prefix.concat([v]), slotsLeft - 1, remaining - v);
+          }
+          buildLazy([], k, T);
+          combos.sort(function (a, b) { return spreadRatio(a) - spreadRatio(b); });
+          combos.forEach(function (c) { lazyCandidates.push(c); });
+        }
+      }
+
+      const triedLazy = new Set();
+      let solves = 0;
+      for (let i = 0; i < lazyCandidates.length && group.items.length < 3 && solves < 450; i++) {
+        const raw = lazyCandidates[i];
+        const key = keyOf(raw);
+        if (triedLazy.has(key) || poolMap.has(key) || usedKeys.has(key)) continue;
+        triedLazy.add(key);
+        solves++;
+        const item = verify(raw);
+        if (item && !usedKeys.has(item.key)) {
+          const hasBal = group.items.some(function (x) { return x.kind === 'balanced'; });
+          const hasEv = group.items.some(function (x) { return x.kind === 'everyday'; });
+          if (!group.items.some(function (x) { return x.kind === 'full' || x.kind === 'nearfull'; })) {
+            pushItem('nearfull', 'Near full', 'High fill within ' + fmtNum(maxTotal) + '-gal limit', item);
+          } else if (!hasBal) {
+            pushItem('balanced', 'Balanced', 'Product amounts that fit this tanker', item);
+          } else if (!hasEv) {
+            pushItem('everyday', 'Everyday', 'Amounts that fit this tanker', item);
+          } else {
+            pushItem('extra', 'Additional option', 'Fits tanker rules and total range', item);
+          }
+          group.items.sort(function (a, b) {
+            const order = { full: 0, nearfull: 0, balanced: 1, everyday: 2, extra: 3 };
+            return order[a.kind] - order[b.kind];
+          });
+        }
+      }
+    }
+
+    return group;
+  }
+
+  return {
+    ok: true,
+    ullageGal: ullage,
+    minTotalGal: minTotal,
+    maxTotalGal: maxTotal,
+    maxWorkingGal: cleanNum(W),
+    loadableCount: m,
+    groups: [buildGroup(2), buildGroup(3), buildGroup(4)]
+  };
+}
+
+// === SOLVER END ===
+
+// === UI START ===
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'fuelTankerCalculator.v1';
+  const THEME_KEY = 'fuelTankerCalculator.theme';
+  const DEFAULT_PRESET_ID = 'preset-default';
+  const NEW_CUSTOM_VALUE = '__custom_new__';
+  const BUILTIN_PRESETS = [
+    { id: DEFAULT_PRESET_ID, name: '5-Compartment Standard', compartments: [2800, 1200, 1000, 1400, 2800] },
+    { id: 'preset-4-a', name: '4-Compartment 9,200 gal', compartments: [2500, 1750, 2000, 2950] },
+    { id: 'preset-4-b', name: '4-Compartment 9,400 gal', compartments: [3100, 1600, 2100, 2600] },
+    { id: 'preset-5-a', name: '5-Compartment 9,200 gal', compartments: [3000, 1500, 900, 1000, 2800] },
+    { id: 'preset-5-b', name: '5-Compartment 9,200 gal', compartments: [3000, 1500, 1200, 1000, 2500] }
+  ];
+  const DEFAULT_COMPARTMENTS = BUILTIN_PRESETS[0].compartments.slice();
+
+  const SLOT_CLASS = ['p0', 'p1', 'p2', 'p3'];
+
+  const els = {
+    form: document.getElementById('calcForm'),
+    productRows: document.getElementById('productRows'),
+    productCountNote: document.getElementById('productCountNote'),
+    tankerSelect: document.getElementById('tankerSelect'),
+    spaceRulePill: document.getElementById('spaceRulePill'),
+    spaceLeftNote: document.getElementById('spaceLeftNote'),
+    tankerSummary: document.getElementById('tankerSummary'),
+    builtinActions: document.getElementById('builtinActions'),
+    customizeCopyBtn: document.getElementById('customizeCopyBtn'),
+    customPanel: document.getElementById('customPanel'),
+    customNameInput: document.getElementById('customNameInput'),
+    compCountInput: document.getElementById('compCountInput'),
+    compInputs: document.getElementById('compInputs'),
+    customError: document.getElementById('customError'),
+    savePresetBtn: document.getElementById('savePresetBtn'),
+    saveCopyBtn: document.getElementById('saveCopyBtn'),
+    deletePresetBtn: document.getElementById('deletePresetBtn'),
+    presetNotice: document.getElementById('presetNotice'),
+    resetBtn: document.getElementById('resetBtn'),
+    printBtn: document.getElementById('printBtn'),
+    statusBanner: document.getElementById('statusBanner'),
+    resultsContent: document.getElementById('resultsContent'),
+    referenceTableWrap: document.getElementById('referenceTableWrap'),
+    referenceFootnote: document.getElementById('referenceFootnote'),
+    suggestionsCard: document.getElementById('suggestionsCard'),
+    suggestionsIntro: document.getElementById('suggestionsIntro'),
+    suggestionsGrid: document.getElementById('suggestionsGrid'),
+    suggestionsFootnote: document.getElementById('suggestionsFootnote'),
+    presetFitIntro: document.getElementById('presetFitIntro'),
+    presetFitTableWrap: document.getElementById('presetFitTableWrap'),
+    presetFitFootnote: document.getElementById('presetFitFootnote'),
+    themeToggle: document.getElementById('themeToggle'),
+    themeIcon: document.getElementById('themeIcon'),
+    themeLabel: document.getElementById('themeLabel')
+  };
+
+  let savedPresets = [];
+  let spaceLeftGal = ULLAGE_GAL;
+  const spaceLeftRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="spaceLeftGal"]'));
+  function makeEmptyProducts() {
+    const arr = [];
+    for (let i = 0; i < MAX_PRODUCTS; i++) arr.push({ name: 'Product ' + (i + 1), gallons: '' });
+    return arr;
+  }
+  let products = makeEmptyProducts();
+  let customCompartments = DEFAULT_COMPARTMENTS.slice();
+  let customName = 'Custom tanker';
+  let editingPresetId = null; // null when in "new custom" mode
+  let suggestionsCacheKey = '';
+  let suggestionsCacheData = null;
+  let suggestionsRenderedKey = '';
+  let confirmDeleteArmed = false;
+  let confirmDeleteTimer = null;
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatNum(n) {
+    if (!Number.isFinite(n)) return String(n);
+    const rounded = Math.round(n * 100) / 100;
+    if (Math.abs(rounded - Math.round(rounded)) < 1e-6) {
+      return Math.round(rounded).toLocaleString('en-US');
+    }
+    return rounded.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+
+  function fmtGal(n) {
+    return formatNum(n) + ' gal';
+  }
+
+  function parseNum(str) {
+    if (str === null || str === undefined) return NaN;
+    const cleaned = String(str).replace(/[,\s]/g, '');
+    if (cleaned === '') return NaN;
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function storageGet() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function storageSet() {
+    try {
+      const data = {
+        selectedTanker: els.tankerSelect.value,
+        spaceLeftGal: spaceLeftGal,
+        savedPresets: savedPresets,
+        customCompartments: customCompartments,
+        customName: customName,
+        products: products
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      // Ignore storage restrictions (e.g., private browsing or preview origin).
+    }
+  }
+
+  function loadState() {
+    const data = storageGet();
+    if (!data || typeof data !== 'object') return;
+    if (SPACE_LEFT_OPTIONS.indexOf(data.spaceLeftGal) !== -1) {
+      spaceLeftGal = data.spaceLeftGal;
+    }
+    const minUllage = Math.min.apply(null, SPACE_LEFT_OPTIONS);
+    if (Array.isArray(data.savedPresets)) {
+      savedPresets = data.savedPresets.filter(function (p) {
+        return p && typeof p.id === 'string' && Array.isArray(p.compartments) && p.compartments.length >= 1 && p.compartments.length <= MAX_COMPARTMENTS &&
+          p.compartments.every(function (c) { return Number.isFinite(c) && c > minUllage; });
+      }).map(function (p) {
+        return { id: p.id, name: String(p.name || 'Custom tanker'), compartments: p.compartments.map(Number) };
+      });
+    }
+    if (Array.isArray(data.customCompartments) && data.customCompartments.length >= 1 && data.customCompartments.length <= MAX_COMPARTMENTS) {
+      customCompartments = data.customCompartments.map(function (c) { return typeof c === 'string' ? c : Number(c); });
+      customName = typeof data.customName === 'string' ? data.customName : customName;
+      editingPresetId = null;
+      if (data.selectedTanker && String(data.selectedTanker).startsWith('saved-')) {
+        const found = savedPresets.find(function (p) { return p.id === data.selectedTanker; });
+        if (found) {
+          editingPresetId = found.id;
+          customCompartments = found.compartments.slice();
+          customName = found.name;
+        }
+      }
+    }
+    if (Array.isArray(data.products) && data.products.length >= 1 && data.products.length <= MAX_PRODUCTS) {
+      const restored = makeEmptyProducts();
+      data.products.forEach(function (p, idx) {
+        restored[idx] = {
+          name: p && typeof p.name === 'string' ? p.name : ('Product ' + (idx + 1)),
+          gallons: p && (typeof p.gallons === 'string' || typeof p.gallons === 'number') ? String(p.gallons) : ''
+        };
+      });
+      products = restored;
+    }
+    window.__initialSelectedTanker = data.selectedTanker;
+  }
+
+  function findBuiltinPreset(value) {
+    return BUILTIN_PRESETS.find(function (p) { return p.id === value; }) || null;
+  }
+
+  function isBuiltinSelected() {
+    return findBuiltinPreset(els.tankerSelect.value) !== null;
+  }
+
+  function getActiveCompartments() {
+    const bp = findBuiltinPreset(els.tankerSelect.value);
+    if (bp) return bp.compartments.slice();
+    return customCompartments.map(parseNum);
+  }
+
+  function getRawCustomCaps() {
+    if (isBuiltinSelected()) return null;
+    return customCompartments;
+  }
+
+  function populateTankerDropdown(selectedValue) {
+    const sel = els.tankerSelect;
+    sel.innerHTML = '';
+
+    const groupBuiltin = document.createElement('optgroup');
+    groupBuiltin.label = 'Standard tankers';
+    BUILTIN_PRESETS.forEach(function (p) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name + ' (' + p.compartments.join(' / ') + ')';
+      groupBuiltin.appendChild(opt);
+    });
+    sel.appendChild(groupBuiltin);
+
+    if (savedPresets.length > 0) {
+      const group = document.createElement('optgroup');
+      group.label = 'Saved custom tankers';
+      savedPresets.forEach(function (p) {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name + ' (' + p.compartments.join(' / ') + ')';
+        group.appendChild(opt);
+      });
+      sel.appendChild(group);
+    }
+
+    const optCustom = document.createElement('option');
+    optCustom.value = NEW_CUSTOM_VALUE;
+    optCustom.textContent = 'Custom tanker (enter compartment sizes)…';
+    sel.appendChild(optCustom);
+
+    if (selectedValue && Array.from(sel.options).some(function (o) { return o.value === selectedValue; })) {
+      sel.value = selectedValue;
+    } else {
+      sel.value = DEFAULT_PRESET_ID;
+    }
+  }
+
+  function renderTankerSummary(nominalCaps, rawCustomCaps) {
+    let totalNom = 0;
+    let maxWorking = 0;
+    let usableCount = 0;
+    let allValidNom = true;
+    const chips = nominalCaps.map(function (c, i) {
+      const raw = rawCustomCaps ? rawCustomCaps[i] : undefined;
+      const rawMissing = rawCustomCaps && String(raw === undefined || raw === null ? '' : raw).trim() === '';
+      if (!Number.isFinite(c) || rawMissing || c <= spaceLeftGal) {
+        allValidNom = false;
+        return '<span class="cap-chip unusable">#' + (i + 1) + ': invalid size</span>';
+      }
+      totalNom += c;
+      const maxLoad = c - spaceLeftGal;
+      const usable = maxLoad >= MIN_LOAD_GAL - EPS;
+      if (usable) { maxWorking += maxLoad; usableCount++; }
+      return '<span class="cap-chip' + (usable ? '' : ' unusable') + '" title="Tank size ' + formatNum(c) + ' gal, max load ' + formatNum(maxLoad) + ' gal">' +
+        '#' + (i + 1) + ': ' + formatNum(maxLoad) + ' max' + (usable ? '' : ' (too small)') + '</span>';
+    }).join('');
+
+    els.tankerSummary.innerHTML =
+      '<div><strong>' + nominalCaps.length + ' compartment' + (nominalCaps.length === 1 ? '' : 's') + '</strong> · ' +
+      (allValidNom ? fmtGal(totalNom) + ' nominal capacity' : 'check compartment sizes') + '</div>' +
+      '<div style="margin-top:3px;">Max working load (with ' + spaceLeftGal + ' gal space left in each compartment): <strong>' + fmtGal(maxWorking) + '</strong>' +
+      (usableCount < nominalCaps.length ? ' across ' + usableCount + ' loadable compartments' : '') + '</div>' +
+      '<div class="cap-chips">' + chips + '</div>';
+  }
+
+  function renderCompInputs() {
+    const count = customCompartments.length;
+    els.compCountInput.value = String(count);
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const val = customCompartments[i];
+      const rawStr = String(val === undefined || val === null ? '' : val).trim();
+      const numVal = parseNum(rawStr);
+      const maxLoad = numVal - spaceLeftGal;
+      const isBad = rawStr === '' || !Number.isFinite(numVal) || numVal <= spaceLeftGal;
+      let hintClass = 'field-ok-hint';
+      let hintText = '';
+      if (isBad) {
+        hintClass = 'field-error';
+        hintText = 'Must be greater than ' + spaceLeftGal + ' gal';
+      } else if (maxLoad < MIN_LOAD_GAL - EPS) {
+        hintClass = 'field-warn';
+        hintText = 'Below ' + MIN_LOAD_GAL + ' min — will stay empty';
+      } else {
+        hintClass = 'field-ok-hint';
+        hintText = maxLoad <= MIN_LOAD_GAL + EPS ? ('Load: ' + MIN_LOAD_GAL + ' or 0') : ('Load: ' + MIN_LOAD_GAL + '–' + formatNum(maxLoad) + ' or 0');
+      }
+      const badInput = isBad;
+      html += '<div class="comp-input-box">' +
+        '<label class="field-label" for="compCap_' + i + '">Comp ' + (i + 1) + ' (gal)</label>' +
+        '<input type="text" inputmode="decimal" id="compCap_' + i + '" data-comp-index="' + i + '" class="' + (badInput ? 'invalid' : '') + '" value="' + escapeHtml(val === undefined || val === null ? '' : val) + '">' +
+        '<div class="' + hintClass + '" data-comp-hint="' + i + '">' + hintText + '</div>' +
+        '</div>';
+    }
+    els.compInputs.innerHTML = html;
+  }
+
+  function updateCompInputHints() {
+    let firstError = '';
+    for (let i = 0; i < customCompartments.length; i++) {
+      const input = els.compInputs.querySelector('input[data-comp-index="' + i + '"]');
+      const hint = els.compInputs.querySelector('[data-comp-hint="' + i + '"]');
+      if (!input || !hint) continue;
+      const raw = input.value;
+      const val = parseNum(raw);
+      customCompartments[i] = raw;
+      const maxLoad = val - spaceLeftGal;
+      if (!Number.isFinite(val) || val <= spaceLeftGal) {
+        input.classList.add('invalid');
+        hint.className = 'field-error';
+        hint.textContent = 'Must be greater than ' + spaceLeftGal + ' gal';
+        if (!firstError) firstError = 'Compartment ' + (i + 1) + ' capacity must be greater than ' + spaceLeftGal + ' gal (to keep ' + spaceLeftGal + ' gal of space left).';
+      } else if (maxLoad < MIN_LOAD_GAL - EPS) {
+        input.classList.remove('invalid');
+        hint.className = 'field-warn';
+        hint.textContent = 'Max ' + formatNum(maxLoad) + ' < ' + MIN_LOAD_GAL + ' min — stays empty';
+      } else {
+        input.classList.remove('invalid');
+        hint.className = 'field-ok-hint';
+        hint.textContent = maxLoad <= MIN_LOAD_GAL + EPS ? ('Load: ' + MIN_LOAD_GAL + ' or 0') : ('Load: ' + MIN_LOAD_GAL + '–' + formatNum(maxLoad) + ' or 0');
+      }
+    }
+    if (firstError) {
+      els.customError.hidden = false;
+      els.customError.textContent = firstError;
+    } else {
+      els.customError.hidden = true;
+      els.customError.textContent = '';
+    }
+  }
+
+  function setCustomCompartmentCount(rawCount) {
+    const rawStr = String(rawCount === undefined || rawCount === null ? '' : rawCount).trim();
+    const num = Number(rawStr);
+    const n = Math.floor(num);
+    if (rawStr === '' || !Number.isFinite(num) || n < 1 || n > MAX_COMPARTMENTS || n !== num) {
+      els.compCountInput.value = String(customCompartments.length);
+      els.customError.hidden = false;
+      els.customError.textContent = 'Number of compartments must be a whole number between 1 and ' + MAX_COMPARTMENTS + '.';
+      return;
+    }
+    const next = customCompartments.slice(0, n);
+    while (next.length < n) {
+      const last = next.length > 0 ? parseNum(next[next.length - 1]) : 1400;
+      next.push(Number.isFinite(last) && last > spaceLeftGal ? last : 1400);
+    }
+    customCompartments = next;
+    els.presetNotice.textContent = '';
+    renderCompInputs();
+    updateCompInputHints();
+    runCalculation();
+    storageSet();
+  }
+
+  function productDisplayName(p, idx) {
+    const trimmed = (p.name || '').trim();
+    return trimmed || ('Product ' + (idx + 1));
+  }
+
+  function renderProductRows() {
+    let html = '';
+    for (let idx = 0; idx < MAX_PRODUCTS; idx++) {
+      const p = products[idx] || { name: 'Product ' + (idx + 1), gallons: '' };
+      html += '<div class="product-row slot-' + idx + '" data-product-row="' + idx + '">' +
+        '<div class="product-fields">' +
+          '<div>' +
+            '<label class="field-label" for="prodName_' + idx + '">Product ' + (idx + 1) + ' name</label>' +
+            '<input type="text" id="prodName_' + idx + '" data-prod-name="' + idx + '" value="' + escapeHtml(p.name) + '" placeholder="Product ' + (idx + 1) + '" maxlength="40">' +
+          '</div>' +
+          '<div>' +
+            '<label class="field-label" for="prodGal_' + idx + '">Gallons (min ' + MIN_LOAD_GAL + ')</label>' +
+            '<input type="text" inputmode="decimal" id="prodGal_' + idx + '" data-prod-gal="' + idx + '" placeholder="e.g., 4000" value="' + escapeHtml(p.gallons) + '">' +
+          '</div>' +
+          '<div></div>' +
+        '</div>' +
+        '<p class="field-error" data-prod-error="' + idx + '" hidden></p>' +
+      '</div>';
+    }
+    els.productRows.innerHTML = html;
+  }
+
+  function renderReferenceTable(nominalCaps) {
+    const rawCaps = getRawCustomCaps();
+    const usable = getUsableCapacities(nominalCaps, spaceLeftGal);
+    let rows = '';
+    let totalNomValid = 0;
+    let totalMaxValid = 0;
+    nominalCaps.forEach(function (nom, i) {
+      const raw = rawCaps ? rawCaps[i] : undefined;
+      const rawMissing = rawCaps && String(raw === undefined || raw === null ? '' : raw).trim() === '';
+      if (!Number.isFinite(nom) || rawMissing || nom <= spaceLeftGal) {
+        rows += '<tr><td><strong>Compartment ' + (i + 1) + '</strong></td><td class="num">—</td><td class="num">—</td><td><span class="badge unusable">Size must be &gt; ' + spaceLeftGal + ' gal</span></td></tr>';
+        return;
+      }
+      totalNomValid += nom;
+      totalMaxValid += usable[i];
+      const maxLoad = usable[i];
+      const loadable = maxLoad >= MIN_LOAD_GAL - EPS;
+      const allowed = loadable
+          ? (maxLoad <= MIN_LOAD_GAL + EPS ? ('0 or ' + formatNum(maxLoad) + ' gal') : ('0 or ' + MIN_LOAD_GAL + '–' + formatNum(maxLoad)))
+          : ('0 only (max below ' + MIN_LOAD_GAL + ')');
+      rows += '<tr>' +
+        '<td><strong>Compartment ' + (i + 1) + '</strong></td>' +
+        '<td class="num">' + fmtGal(nom) + '</td>' +
+        '<td class="num">' + fmtGal(maxLoad) + '</td>' +
+        '<td>' + allowed + '</td>' +
+      '</tr>';
+    });
+    rows += '<tr class="total-row">' +
+      '<td>Total</td>' +
+      '<td class="num">' + fmtGal(totalNomValid) + '</td>' +
+      '<td class="num">' + fmtGal(totalMaxValid) + '</td>' +
+      '<td>—</td>' +
+    '</tr>';
+
+    els.referenceTableWrap.innerHTML =
+      '<table><thead><tr>' +
+      '<th>Compartment</th><th class="num">Tank size</th><th class="num">Max load (−' + spaceLeftGal + ' gal)</th><th>Allowed load per compartment</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>';
+
+    const hasSmall = usable.some(function (u) { return u < MIN_LOAD_GAL - EPS; });
+    els.referenceFootnote.textContent = hasSmall
+      ? 'Every compartment keeps at least ' + spaceLeftGal + ' gal of space left (one setting for all compartments), so max load = tank size − ' + spaceLeftGal + ' gal. Compartments with a max load below ' + MIN_LOAD_GAL + ' gal cannot hold product and stay at 0 gal.'
+      : 'Max load = tank size − ' + spaceLeftGal + ' gal of required space left (same ' + spaceLeftGal + '-gal setting for all compartments). Every compartment is either left empty (0 gal) or loaded between ' + MIN_LOAD_GAL + ' gal and its max load.';
+  }
+
+  function setBanner(type, html) {
+    els.statusBanner.className = 'banner ' + type;
+    els.statusBanner.innerHTML = html;
+  }
+
+  function renderIdle(customInvalidMsg) {
+    els.resultsContent.innerHTML = '';
+    if (customInvalidMsg) {
+      setBanner('error', '<h3>Check tanker compartment sizes</h3><p>' + escapeHtml(customInvalidMsg) + '</p>');
+    } else {
+      setBanner('info', '<h3>Enter product amounts</h3><p>Enter gallons for the products you want to load above (leave the others blank). Each entered product must be at least ' + MIN_LOAD_GAL + ' gal. The load plan updates automatically as you type, or click <strong>Calculate load plan</strong>.</p>');
+    }
+  }
+
+  function renderInputErrors(messages, customInvalidMsg) {
+    els.resultsContent.innerHTML = '';
+    if (customInvalidMsg) messages.unshift(customInvalidMsg);
+    const list = messages.map(function (m) { return '<li>' + escapeHtml(m) + '</li>'; }).join('');
+    setBanner('error', '<h3>Please fix the highlighted input' + (messages.length > 1 ? 's' : '') + '</h3><ul>' + list + '</ul>');
+  }
+
+  function renderNoFit(result) {
+    els.resultsContent.innerHTML = '';
+
+    let html = '';
+    if (result.code === 'over_capacity') {
+      html = '<h3>More fuel than the tanker can hold</h3>' +
+        '<p>Total requested: <strong>' + fmtGal(result.totalDemand) + '</strong><br>' +
+        'Maximum working load (with ' + spaceLeftGal + ' gal space left in each usable compartment): <strong>' + fmtGal(result.totalLoadableCap) + '</strong></p>' +
+        '<p>Over by <strong>' + fmtGal(result.overBy) + '</strong>. Reduce product amounts by at least ' + fmtGal(result.overBy) + ' (and adjust compartment fit as needed).</p>' +
+        (spaceLeftGal === 100 ? '<p style="font-size:13px;">Tip: If 50 gal of space left is acceptable for your loads, switch the <strong>Space left</strong> toggle above to 50 gal to increase max working load.</p>' : '');
+    } else if (result.code === 'product_cannot_fit') {
+      html = '<h3>One product cannot fit in this tanker</h3><p>' + escapeHtml(result.message) + '</p>';
+    } else {
+      html = '<h3>No valid load plan for these amounts</h3><p>' + escapeHtml(result.message) + '</p>' +
+        '<p>Why this can happen: products cannot share a compartment, and every compartment that holds product must get at least ' + MIN_LOAD_GAL + ' gal. Space left over inside a partially filled compartment cannot be used by another product, so total gallons can fit on paper even when no compartment-by-compartment split works.</p>';
+    }
+
+    if (result.perProduct && result.perProduct.length > 0) {
+      html += '<ul>';
+      result.perProduct.forEach(function (item) {
+        let text;
+        if (item.counts.length === 0) {
+          text = '<strong>' + escapeHtml(item.name) + ' (' + fmtGal(item.demand) + ')</strong> cannot fit in any combination of these compartments on its own.';
+        } else {
+          text = '<strong>' + escapeHtml(item.name) + ' (' + fmtGal(item.demand) + ')</strong> must use <strong>' + joinCountsList(item.counts) + '</strong> compartment' + (item.counts.length === 1 && item.counts[0] === 1 ? '' : 's') +
+            (item.counts.length === 1 && item.counts[0] === 1 ? ' with a max working load of at least ' + fmtGal(item.demand) : '');
+        }
+        html += '<li>' + text + '</li>';
+      });
+      html += '</ul>';
+    }
+
+    if (result.code === 'no_layout') {
+      html += '<p style="margin-top:8px;">Try adjusting product volumes — for example, rounding a remainder up to fill a compartment to its max working load, or shifting gallons between products — or choose a different tanker.</p>';
+    }
+
+    setBanner(result.code === 'over_capacity' ? 'error' : 'warn', html);
+  }
+
+  function renderSuccess(result) {
+    const names = [];
+    result.productsSummary.forEach(function (p) { names[p.index] = p.name; });
+    const ullage = result.ullageGal || spaceLeftGal;
+
+    let summarySentence;
+    if (result.partialCount === 0) {
+      summarySentence = 'Every used compartment is filled right to its maximum working load (0 gal usable space left) — <strong>no partial compartments</strong>.';
+    } else if (result.maxLoadCount === 0) {
+      summarySentence = '<strong>' + result.partialCount + ' partial compartment' + (result.partialCount === 1 ? '' : 's') + '</strong> and no compartments at max load. Every used compartment still has at least ' + MIN_LOAD_GAL + ' gal loaded and ' + ullage + ' gal of reserved physical space.';
+    } else {
+      summarySentence = '<strong>' + result.partialCount + ' partial compartment' + (result.partialCount === 1 ? '' : 's') + '</strong> and <strong>' +
+        result.maxLoadCount + ' at max load</strong>. Every used compartment has at least ' + MIN_LOAD_GAL + ' gal loaded and ' + ullage + ' gal of reserved physical space.';
+    }
+
+    setBanner('ok', '<h3>Load plan ready</h3><p>Loaded <strong>' + fmtGal(result.totalLoaded) + '</strong> across <strong>' + result.usedCount + ' of ' + result.compartments.length + '</strong> compartments. ' + summarySentence + '</p>');
+
+    let html = '<details class="card" open>' +
+      '<summary><h2>Load plan details</h2></summary>' +
+      '<div class="card-body">';
+
+    // Stats strip
+    html += '<div class="stats-strip">' +
+      '<div class="stat-box"><div class="stat-label">Total fuel to load</div><div class="stat-value">' + formatNum(result.totalLoaded) + ' gal</div>' +
+        '<div class="stat-sub">of ' + formatNum(result.totalWorkingCapacity) + ' gal max working load</div></div>' +
+      '<div class="stat-box"><div class="stat-label">At max load</div><div class="stat-value">' + result.maxLoadCount + ' compartment' + (result.maxLoadCount === 1 ? '' : 's') + '</div>' +
+        '<div class="stat-sub">Filled to max working load (tank size − ' + ullage + ' gal)</div></div>' +
+      '<div class="stat-box"><div class="stat-label">Partial compartments</div><div class="stat-value">' + result.partialCount + '</div>' +
+        '<div class="stat-sub">Each still has ≥' + MIN_LOAD_GAL + ' gal loaded</div></div>' +
+      '<div class="stat-box"><div class="stat-label">Empty compartments</div><div class="stat-value">' + result.emptyCount + '</div>' +
+        '<div class="stat-sub">0 gal loaded</div></div>' +
+      '</div>';
+
+    // Visual tanker
+    html += '<div class="tanker-visual-wrap"><div class="tanker-visual" role="img" aria-label="Tanker compartment allocation diagram">';
+    result.compartments.forEach(function (c) {
+      const isEmpty = c.status === 'empty';
+      const slotClass = isEmpty ? 'slot-empty' : 'slot-' + c.productIndex;
+      const label = isEmpty ? 'Empty' : escapeHtml(names[c.productIndex]);
+      const usableLeft = c.loadable === false ? 0 : Math.max(0, c.maxLoad - c.load);
+      const pct = c.maxLoad > 0 ? Math.min(100, Math.max(0, (c.load / c.maxLoad) * 100)) : 0;
+      html += '<div class="tank-comp ' + slotClass + '">' +
+        '<div class="tank-comp-head">Comp ' + c.number + ' · ' + formatNum(c.nominal) + ' gal</div>' +
+        '<div class="tank-comp-body">' +
+          '<div class="tank-comp-product">' + label + '</div>' +
+          '<div class="tank-comp-load">' + (isEmpty ? '0 gal' : formatNum(c.load) + ' gal') + '</div>' +
+          '<div class="tank-comp-space">' + formatNum(usableLeft) + ' gal usable space left</div>' +
+        '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(2) + '%"></div></div>' +
+      '</div>';
+    });
+    html += '</div><div class="visual-caption">Compartments shown left to right in order 1 to ' + result.compartments.length +
+      '. Bars show load as a share of max working load; the remainder is usable space left before max load (physical space above fuel also includes the required ' + ullage + ' gal). Load each compartment with only the product shown.</div></div>';
+
+    // Compartment table
+    html += '<div class="subheading">Compartment-by-compartment loading instructions</div>';
+    html += '<div class="table-scroll"><table><thead><tr>' +
+      '<th>Compartment</th><th class="num">Tank size</th><th class="num">Max load</th><th>Load with product</th><th class="num">Load (gal)</th><th class="num">Usable space left</th><th>Status</th>' +
+      '</tr></thead><tbody>';
+
+    let totalUsableLeft = 0;
+    result.compartments.forEach(function (c) {
+      const isEmpty = c.status === 'empty';
+      const usableLeft = c.loadable === false ? 0 : Math.max(0, c.maxLoad - c.load);
+      totalUsableLeft += usableLeft;
+      const prodCell = isEmpty
+        ? '<span style="color:#64748b;">None (leave empty)</span>'
+        : '<span class="dot ' + SLOT_CLASS[c.productIndex] + '"></span><strong>' + escapeHtml(names[c.productIndex]) + '</strong>';
+      const badge = c.status === 'max'
+        ? '<span class="badge max">Max load</span>'
+        : (c.status === 'partial'
+          ? '<span class="badge partial">Partial</span>'
+          : '<span class="badge empty">Empty (0 gal)</span>');
+      html += '<tr>' +
+        '<td><strong>' + c.number + '</strong></td>' +
+        '<td class="num">' + formatNum(c.nominal) + '</td>' +
+        '<td class="num">' + formatNum(c.maxLoad) + '</td>' +
+        '<td>' + prodCell + '</td>' +
+        '<td class="num"><strong>' + formatNum(c.load) + '</strong></td>' +
+        '<td class="num">' + formatNum(usableLeft) + '</td>' +
+        '<td>' + badge + '</td>' +
+      '</tr>';
+    });
+
+    html += '<tr class="total-row">' +
+      '<td>Totals</td>' +
+      '<td class="num">' + formatNum(result.totalNominal) + '</td>' +
+      '<td class="num">' + formatNum(result.totalWorkingCapacity) + '</td>' +
+      '<td>' + result.usedCount + ' used · ' + result.emptyCount + ' empty</td>' +
+      '<td class="num">' + formatNum(result.totalLoaded) + '</td>' +
+      '<td class="num">' + formatNum(Math.round(totalUsableLeft * 100) / 100) + '</td>' +
+      '<td>Space left ≥ ' + ullage + ' gal</td>' +
+    '</tr>';
+
+    html += '</tbody></table></div>';
+
+    // Product summary
+    html += '<div class="subheading">Product totals check</div>';
+    html += '<div class="table-scroll"><table><thead><tr>' +
+      '<th>Product</th><th class="num">Requested</th><th class="num">Loaded</th><th>Assigned compartments</th><th class="num">Check</th>' +
+      '</tr></thead><tbody>';
+    result.productsSummary.forEach(function (p) {
+      const list = p.compartments.map(function (n) { return '#' + n; }).join(', ');
+      const diff = p.allocated - p.requested;
+      const check = Math.abs(diff) < 1e-4 ? 'Matches' : 'Off by ' + formatNum(diff);
+      html += '<tr>' +
+        '<td><span class="dot ' + SLOT_CLASS[p.index] + '"></span><strong>' + escapeHtml(p.name) + '</strong></td>' +
+        '<td class="num">' + formatNum(p.requested) + '</td>' +
+        '<td class="num"><strong>' + formatNum(p.allocated) + '</strong></td>' +
+        '<td>' + list + '</td>' +
+        '<td class="num">' + check + '</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div>';
+
+    html += '<p class="fine-print"><strong>How to read this:</strong> “Usable space left” is how many more gallons can still be loaded into that compartment before reaching its Max load (Max load − Load). It is 0 gal when a compartment is filled to max load, and equals its Max load when empty (compartments below the ' + MIN_LOAD_GAL + '-gal minimum stay at 0 usable). Physical space above the fuel in the tank is always Usable space left plus the required ' + ullage + ' gal. A “Partial” compartment still receives at least ' + MIN_LOAD_GAL + ' gal; compartments marked Empty receive 0 gal.</p>';
+
+    html += '</div></details>';
+    els.resultsContent.innerHTML = html;
+  }
+
+  function buildProductCheck(activeEntries, hasInvalid) {
+    if (hasInvalid) {
+      return { status: 'invalid', names: [], demands: [], message: 'Fix product amounts above to check preset fit.' };
+    }
+    if (!activeEntries || activeEntries.length === 0) {
+      return { status: 'empty', names: [], demands: [], message: 'Enter product gallons above to check which tanker presets fit the current products.' };
+    }
+    const names = activeEntries.map(function (e) { return e.name; });
+    const demands = activeEntries.map(function (e) { return e.demand; });
+    const totalDemand = demands.reduce(function (sum, d) { return sum + d; }, 0);
+    return { status: 'ready', names: names, demands: demands, totalDemand: totalDemand };
+  }
+
+  function presetFitReason(result) {
+    if (result.ok) {
+      const fitMsg = 'Fits the current products as a valid load plan.';
+      if (result.partialCount === 0) return fitMsg + ' No partial compartments.';
+      return fitMsg + ' ' + result.partialCount + ' partial compartment' + (result.partialCount === 1 ? '' : 's') + '.';
+    }
+    if (result.code === 'over_capacity') {
+      return 'Over by ' + fmtGal(result.overBy) + '. Requested ' + fmtGal(result.totalDemand) + ' but max working load is ' + fmtGal(result.totalLoadableCap) + ' at ' + spaceLeftGal + ' gal space left.';
+    }
+    if (result.code === 'product_cannot_fit') {
+      return result.message;
+    }
+    if (result.code === 'no_layout') {
+      if (Number.isFinite(result.totalDemand) && Number.isFinite(result.totalLoadableCap) && result.totalDemand <= result.totalLoadableCap + EPS) {
+        return 'Total capacity fits (' + fmtGal(result.totalDemand) + ' of ' + fmtGal(result.totalLoadableCap) + '), but no valid compartment-by-compartment layout works for these amounts.';
+      }
+      return 'No valid compartment layout for these amounts (products can’t share compartments and each loaded compartment needs at least ' + MIN_LOAD_GAL + ' gal).';
+    }
+    if (result.code === 'invalid_tanker') {
+      return 'This tanker’s compartment sizes are not valid for the current space-left setting.';
+    }
+    return result.message || 'Does not fit.';
+  }
+
+  function renderPresetFitCheck(productCheck) {
+    const selectedValue = els.tankerSelect.value;
+    const presets = [];
+    BUILTIN_PRESETS.forEach(function (p) {
+      presets.push({ id: p.id, name: p.name, compartments: p.compartments.slice(), group: 'Standard tanker' });
+    });
+    savedPresets.forEach(function (p) {
+      presets.push({ id: p.id, name: p.name, compartments: p.compartments.slice(), group: 'Saved custom tanker' });
+    });
+
+    if (productCheck.status === 'ready') {
+      const demandText = productCheck.demands.map(function (d, i) {
+        return escapeHtml(productCheck.names[i]) + ' ' + fmtGal(d);
+      }).join(' + ');
+      els.presetFitIntro.innerHTML = 'Checking current products (' + demandText + ' = <strong>' + fmtGal(productCheck.totalDemand) + '</strong>) at <strong>' + spaceLeftGal + ' gal</strong> space left per compartment.';
+    } else if (productCheck.status === 'empty') {
+      els.presetFitIntro.textContent = 'Enter product gallons above to check which tanker presets fit.';
+    } else {
+      els.presetFitIntro.textContent = 'Fix the product amounts above to check which tanker presets fit.';
+    }
+
+    let html = '<table><thead><tr>' +
+      '<th>Tanker preset</th>' +
+      '<th>Fit</th>' +
+      '<th class="no-print">Action</th>' +
+      '</tr></thead><tbody>';
+
+    presets.forEach(function (preset) {
+      const caps = preset.compartments.map(Number);
+      const isSelected = preset.id === selectedValue;
+      let statusHtml = '';
+
+      if (productCheck.status === 'ready') {
+        const res = solveLoadPlan(caps, productCheck.demands, productCheck.names, spaceLeftGal);
+        statusHtml = res.ok
+          ? '<span class="badge max">Fits</span>'
+          : '<span class="badge unusable">Doesn\'t fit</span>';
+      } else if (productCheck.status === 'empty') {
+        statusHtml = '<span class="badge empty">Enter products</span>';
+      } else {
+        statusHtml = '<span class="badge empty">Can\'t check</span>';
+      }
+
+      const nameCell = '<div class="fit-name">' + escapeHtml(preset.name) + '</div>' +
+        '<div class="fit-comps">' + preset.compartments.map(function (c) { return formatNum(c); }).join(' / ') + ' gal</div>';
+
+      const actionCell = isSelected
+        ? '<button type="button" class="btn btn-small" disabled>Selected</button>'
+        : '<button type="button" class="btn btn-small" data-select-preset="' + escapeHtml(preset.id) + '" aria-label="Select ' + escapeHtml(preset.name) + '">Select</button>';
+
+      html += '<tr' + (isSelected ? ' class="fit-row-selected"' : '') + '>' +
+        '<td>' + nameCell + '</td>' +
+        '<td>' + statusHtml + '</td>' +
+        '<td class="no-print">' + actionCell + '</td>' +
+        '</tr>';
+    });
+
+    if (savedPresets.length === 0) {
+      html += '<tr><td colspan="3" style="padding:12px 10px; font-size:12.5px; color:#475569;">No saved custom tankers yet.</td></tr>';
+    }
+
+    html += '</tbody></table>';
+    els.presetFitTableWrap.innerHTML = html;
+    els.presetFitFootnote.textContent = '';
+  }
+
+  function renderSuggestions(nominalCaps, customInvalidMsg) {
+    if (customInvalidMsg) {
+      suggestionsRenderedKey = '';
+      els.suggestionsIntro.textContent = 'Suggestions update automatically once the selected tanker’s compartment sizes are valid.';
+      els.suggestionsGrid.innerHTML = '<div class="sugg-unavailable" style="grid-column: 1 / -1;">Enter a valid size for each compartment above (each greater than ' +
+        spaceLeftGal + ' gal) to see suggested 2-, 3- and 4-product combinations.</div>';
+      els.suggestionsFootnote.textContent = '';
+      return;
+    }
+
+    const cacheKey = nominalCaps.map(function (c) { return String(c); }).join(',') + '|' + spaceLeftGal;
+    if (cacheKey !== suggestionsCacheKey || !suggestionsCacheData) {
+      suggestionsCacheData = generateSuggestedCombinations(nominalCaps, spaceLeftGal);
+      suggestionsCacheKey = cacheKey;
+    }
+    const data = suggestionsCacheData;
+    if (!data.ok) {
+      suggestionsRenderedKey = '';
+      els.suggestionsIntro.textContent = '';
+      els.suggestionsGrid.innerHTML = '<div class="sugg-unavailable" style="grid-column: 1 / -1;">Select or enter a valid tanker to see suggested combinations.</div>';
+      els.suggestionsFootnote.textContent = '';
+      return;
+    }
+
+    if (data.maxWorkingGal < MIN_SUGGESTED_TOTAL_GAL - EPS) {
+      suggestionsRenderedKey = '';
+      els.suggestionsIntro.textContent = 'Every suggested combination must total between ' + formatNum(MIN_SUGGESTED_TOTAL_GAL) +
+        ' and ' + formatNum(MAX_SUGGESTED_TOTAL_GAL) + ' gal. The selected tanker’s max working load is ' + fmtGal(data.maxWorkingGal) + ' at ' + spaceLeftGal +
+        ' gal space left per compartment.';
+      els.suggestionsGrid.innerHTML = '<div class="sugg-unavailable" style="grid-column: 1 / -1;">This tanker’s max working load (' +
+        fmtGal(data.maxWorkingGal) + ') is below the ' + formatNum(MIN_SUGGESTED_TOTAL_GAL) +
+        '-gal minimum suggested total. Select or enter a tanker with a max working load of at least ' +
+        formatNum(MIN_SUGGESTED_TOTAL_GAL) + ' gal to see suggested 2- and 3-product combinations.</div>';
+      let subFootnote = '';
+      if (spaceLeftGal === 100) {
+        const caps50 = getUsableCapacities(nominalCaps, 50);
+        let w50 = 0;
+        caps50.forEach(function (c) { if (c >= MIN_LOAD_GAL - EPS) w50 += c; });
+        if (w50 >= MIN_SUGGESTED_TOTAL_GAL - EPS) {
+          subFootnote = 'Tip: switching “Space left per compartment” above to 50 gal raises this tanker’s max working load to ' +
+            fmtGal(w50) + ', which unlocks suggestions.';
+        }
+      }
+      els.suggestionsFootnote.textContent = subFootnote;
+      return;
+    }
+
+    els.suggestionsIntro.textContent = 'For the selected tanker at ' + spaceLeftGal +
+      ' gal space left per compartment and at least ' + MIN_LOAD_GAL +
+      ' gal per loaded compartment (max working load ' + fmtGal(data.maxWorkingGal) + '). Every suggestion totals between ' +
+      formatNum(MIN_SUGGESTED_TOTAL_GAL) + ' and ' + formatNum(MAX_SUGGESTED_TOTAL_GAL) + ' gal. Click “Use” to fill the product fields and calculate.';
+
+    if (suggestionsRenderedKey !== cacheKey) {
+      let html = '';
+      data.groups.forEach(function (group, gIdx) {
+        html += '<div class="sugg-group" data-sugg-group-box="' + group.productCount + '">' +
+          '<h3>For ' + group.productCount + ' products</h3>';
+        if (!group.available) {
+          html += '<p class="sugg-unavailable">' + escapeHtml(group.reason) + '</p>';
+        } else if (group.items.length === 0) {
+          html += '<p class="sugg-unavailable">No ' + group.productCount + '-product combinations totaling ' + formatNum(MIN_SUGGESTED_TOTAL_GAL) + '–' + formatNum(MAX_SUGGESTED_TOTAL_GAL) + ' gal fit this tanker under the current rules.</p>';
+        } else {
+          group.items.forEach(function (item, itemIdx) {
+            const partialBadge = item.partialCount === 0
+              ? '<span class="badge max">0 partial</span>'
+              : '<span class="badge partial">' + item.partialCount + (item.partialCount === 1 ? ' partial' : ' partials') + '</span>';
+            const ariaAmounts = item.demands.map(function (d, i) { return 'Product ' + (i + 1) + ' ' + formatNum(d) + ' gal'; }).join(', ');
+            let amountsHtml = '';
+            item.demands.forEach(function (d, i) {
+              amountsHtml += '<span class="sugg-amt"><span class="dot ' + SLOT_CLASS[i] + '"></span>P' + (i + 1) + ': ' + fmtGal(d) + '</span>';
+            });
+            html += '<div class="sugg-item" data-sugg-item="' + group.productCount + '-' + itemIdx + '">' +
+              '<div class="sugg-item-top">' +
+                '<span class="sugg-label">' + escapeHtml(item.label) + '</span>' +
+                '<span class="sugg-badges">' + partialBadge + '<span class="sugg-total">' + fmtGal(item.total) + ' (' + formatNum(item.workingPct) + '%)</span></span>' +
+              '</div>' +
+              '<div class="sugg-amounts">' + amountsHtml + '</div>' +
+              '<div class="sugg-item-bottom">' +
+                '<span class="sugg-note">' + escapeHtml(item.note) + ' · uses ' + item.usedCount + ' compartment' + (item.usedCount === 1 ? '' : 's') + '</span>' +
+                '<button type="button" class="btn btn-small" data-use-sugg-group="' + gIdx + '" data-use-sugg-index="' + itemIdx + '" aria-label="Use ' + group.productCount + '-product ' + escapeHtml(item.label.toLowerCase()) + ' combination: ' + escapeHtml(ariaAmounts) + '">Use</button>' +
+              '</div>' +
+            '</div>';
+          });
+        }
+        html += '</div>';
+      });
+      els.suggestionsGrid.innerHTML = html;
+      suggestionsRenderedKey = cacheKey;
+    }
+
+    let footnote = 'P1–P4 correspond to Product 1–Product 4 when you click “Use” (your existing product names are kept). Every suggestion totals between ' + formatNum(MIN_SUGGESTED_TOTAL_GAL) + ' and ' + formatNum(MAX_SUGGESTED_TOTAL_GAL) + ' gal (and never more than the tanker’s max working load). “Full tank” fills every loadable compartment to its max working load when that is ' + formatNum(MAX_SUGGESTED_TOTAL_GAL) + ' gal or less; “Near full” fills up to ' + formatNum(MAX_SUGGESTED_TOTAL_GAL) + ' gal when the tanker holds more; “Balanced” keeps product amounts close to equal with fewest partial compartments; “Everyday” uses rounded gallon amounts.';
+    if (data.loadableCount < nominalCaps.length) {
+      footnote += ' Compartments with a max load below ' + MIN_LOAD_GAL + ' gal stay empty and are not used in suggestions.';
+    }
+    els.suggestionsFootnote.textContent = footnote;
+  }
+
+  function applySuggestedCombination(groupIdx, itemIdx) {
+    if (!suggestionsCacheData || !suggestionsCacheData.ok) return;
+    const group = suggestionsCacheData.groups[groupIdx];
+    if (!group || !group.available || !group.items[itemIdx]) return;
+    const demands = group.items[itemIdx].demands.slice();
+
+    // Capture any product names currently typed in the DOM before rebuilding rows.
+    products.forEach(function (p, idx) {
+      const nameEl = document.getElementById('prodName_' + idx);
+      if (nameEl) p.name = nameEl.value;
+    });
+
+    for (let i = 0; i < MAX_PRODUCTS; i++) {
+      const existingName = String(products[i].name || '').trim();
+      products[i].name = existingName || ('Product ' + (i + 1));
+      products[i].gallons = i < group.productCount ? String(demands[i]) : '';
+    }
+    renderProductRows();
+    runCalculation();
+    storageSet();
+
+    const target = els.statusBanner;
+    if (target && typeof target.scrollIntoView === 'function') {
+      try {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.focus({ preventScroll: true });
+      } catch (err) {
+        target.scrollIntoView();
+        target.focus();
+      }
+    }
+  }
+
+  function runCalculation() {
+    const nominalCaps = getActiveCompartments();
+
+    // Validate custom compartments if custom mode is active
+    let customInvalidMsg = '';
+    if (!isBuiltinSelected()) {
+      for (let i = 0; i < customCompartments.length; i++) {
+        const rawStr = String(customCompartments[i] === undefined || customCompartments[i] === null ? '' : customCompartments[i]).trim();
+        const v = parseNum(rawStr);
+        if (rawStr === '' || !Number.isFinite(v) || v <= spaceLeftGal) {
+          customInvalidMsg = 'Compartment ' + (i + 1) + ' capacity must be a number greater than ' + spaceLeftGal + ' gal (to keep ' + spaceLeftGal + ' gal of space left).';
+          break;
+        }
+      }
+    }
+    renderTankerSummary(nominalCaps, getRawCustomCaps());
+    renderReferenceTable(nominalCaps);
+    renderSuggestions(nominalCaps, customInvalidMsg);
+
+    // Only rows with a gallon value entered take part in the calculation.
+    const activeEntries = [];
+    const messages = [];
+    products.forEach(function (p, idx) {
+      const galInput = document.getElementById('prodGal_' + idx);
+      const nameInput = document.getElementById('prodName_' + idx);
+      const errEl = els.productRows.querySelector('[data-prod-error="' + idx + '"]');
+      if (galInput) p.gallons = galInput.value;
+      if (nameInput) p.name = nameInput.value;
+
+      const trimmed = String(p.gallons).trim();
+      let msg = '';
+      if (trimmed !== '') {
+        const name = productDisplayName(p, idx);
+        const val = parseNum(trimmed);
+        if (!Number.isFinite(val)) {
+          msg = name + ': enter a valid number of gallons.';
+        } else if (val < MIN_LOAD_GAL - EPS) {
+          msg = name + ' (' + formatNum(val) + ' gal) is below the ' + MIN_LOAD_GAL + '-gal minimum. Every compartment holding product needs at least ' + MIN_LOAD_GAL + ' gal and products cannot share, so each product must be at least ' + MIN_LOAD_GAL + ' gal.';
+        } else {
+          activeEntries.push({ idx: idx, name: name, demand: val });
+        }
+      }
+
+      if (galInput) galInput.classList.toggle('invalid', Boolean(msg));
+      if (errEl) {
+        errEl.hidden = !msg;
+        errEl.textContent = msg;
+      }
+      if (msg) messages.push(msg);
+    });
+
+    const productCheck = buildProductCheck(activeEntries, messages.length > 0);
+    renderPresetFitCheck(productCheck);
+
+    if (customInvalidMsg || messages.length > 0) {
+      renderInputErrors(messages, customInvalidMsg);
+      return;
+    }
+
+    if (activeEntries.length === 0) {
+      renderIdle(customInvalidMsg);
+      return;
+    }
+
+    const demands = activeEntries.map(function (e) { return e.demand; });
+    const names = activeEntries.map(function (e) { return e.name; });
+    const result = solveLoadPlan(nominalCaps, demands, names, spaceLeftGal, activeEntries.map(function (e) { return e.idx; }));
+    if (result.ok) {
+      renderSuccess(result);
+    } else if (result.code === 'over_capacity' || result.code === 'no_layout' || result.code === 'product_cannot_fit') {
+      renderNoFit(result);
+    } else {
+      renderInputErrors([result.message || 'Unable to calculate a load plan.'], customInvalidMsg);
+    }
+  }
+
+  function applyTankerSelection(value) {
+    const bp = findBuiltinPreset(value);
+    els.builtinActions.hidden = !bp;
+    if (bp) {
+      els.customPanel.hidden = true;
+      editingPresetId = null;
+      disarmDelete();
+      els.presetNotice.textContent = '';
+    } else {
+      els.customPanel.hidden = false;
+      if (value === NEW_CUSTOM_VALUE) {
+        // Seed from currently selected or default compartments for easy tweaking
+        editingPresetId = null;
+        if (!customCompartments || customCompartments.length === 0) {
+          customCompartments = DEFAULT_COMPARTMENTS.slice();
+        }
+        if (!customName || customName === 'Custom tanker') {
+          customName = '';
+        }
+      } else {
+        const found = savedPresets.find(function (p) { return p.id === value; });
+        if (found) {
+          editingPresetId = found.id;
+          customCompartments = found.compartments.slice();
+          customName = found.name;
+        }
+      }
+      els.customNameInput.value = customName;
+      els.compCountInput.value = String(customCompartments.length);
+      disarmDelete();
+      renderCompInputs();
+      updateCompInputHints();
+    }
+  }
+
+  function disarmDelete() {
+    confirmDeleteArmed = false;
+    if (confirmDeleteTimer) { clearTimeout(confirmDeleteTimer); confirmDeleteTimer = null; }
+    els.deletePresetBtn.textContent = 'Delete preset';
+  }
+
+  function updatePresetButtons() {
+    const isSaved = editingPresetId !== null && savedPresets.some(function (p) { return p.id === editingPresetId; });
+    els.deletePresetBtn.hidden = !isSaved;
+    els.savePresetBtn.textContent = isSaved ? 'Save changes to preset' : 'Save to dropdown';
+  }
+
+  function showPresetNotice(text) {
+    els.presetNotice.textContent = text;
+  }
+
+  function persistAndRecalc() {
+    runCalculation();
+    storageSet();
+  }
+
+  // Theme (light/dark) — persisted separately from calculator state
+  function preferredTheme() {
+    try {
+      const saved = window.localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch (e) {}
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+    } catch (e) {}
+    return 'light';
+  }
+
+  let theme = preferredTheme();
+
+  function applyTheme(next) {
+    theme = next === 'dark' ? 'dark' : 'light';
+    const isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    els.themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    els.themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    els.themeIcon.textContent = isDark ? '☀️' : '🌙';
+    els.themeLabel.textContent = isDark ? 'Light mode' : 'Dark mode';
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch (e) {}
+  }
+
+  els.themeToggle.addEventListener('click', function () {
+    applyTheme(theme === 'dark' ? 'light' : 'dark');
+  });
+  applyTheme(theme);
+
+  // Event listeners
+  els.productRows.addEventListener('input', function (e) {
+    const t = e.target;
+    if (t.matches('[data-prod-gal]')) {
+      const idx = Number(t.getAttribute('data-prod-gal'));
+      products[idx].gallons = t.value;
+    } else if (t.matches('[data-prod-name]')) {
+      const idx = Number(t.getAttribute('data-prod-name'));
+      products[idx].name = t.value;
+    }
+    runCalculation();
+    storageSet();
+  });
+
+  function syncSpaceToggleUI() {
+    spaceLeftRadios.forEach(function (r) {
+      r.checked = Number(r.value) === spaceLeftGal;
+    });
+    els.spaceRulePill.textContent = spaceLeftGal + ' gal space left in every compartment';
+    els.spaceLeftNote.textContent = 'One toggle applied to all compartments. Max load = tank size − ' + spaceLeftGal + ' gal.';
+  }
+
+  spaceLeftRadios.forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      if (!radio.checked) return;
+      const val = Number(radio.value);
+      if (SPACE_LEFT_OPTIONS.indexOf(val) === -1) return;
+      spaceLeftGal = val;
+      syncSpaceToggleUI();
+      updateCompInputHints();
+      runCalculation();
+      storageSet();
+    });
+  });
+
+  els.tankerSelect.addEventListener('change', function () {
+    applyTankerSelection(els.tankerSelect.value);
+    updatePresetButtons();
+    runCalculation();
+    storageSet();
+  });
+
+  els.customizeCopyBtn.addEventListener('click', function () {
+    const bp = findBuiltinPreset(els.tankerSelect.value);
+    if (!bp) return;
+    customCompartments = bp.compartments.slice();
+    customName = (bp.name + ' (copy)').slice(0, 60);
+    editingPresetId = null;
+    populateTankerDropdown(NEW_CUSTOM_VALUE);
+    applyTankerSelection(NEW_CUSTOM_VALUE);
+    updatePresetButtons();
+    showPresetNotice('Copied “' + bp.name + '”. Edit sizes below and click “Save to dropdown” to keep it as your own preset.');
+    runCalculation();
+    storageSet();
+    const firstCapInput = document.getElementById('compCap_0');
+    if (firstCapInput) firstCapInput.focus();
+  });
+
+  els.compInputs.addEventListener('input', function (e) {
+    if (e.target.matches('[data-comp-index]')) {
+      updateCompInputHints();
+      els.presetNotice.textContent = '';
+      runCalculation();
+      storageSet();
+    }
+  });
+
+  els.compCountInput.addEventListener('change', function () {
+    setCustomCompartmentCount(els.compCountInput.value);
+  });
+
+  els.customNameInput.addEventListener('input', function () {
+    customName = els.customNameInput.value;
+    els.presetNotice.textContent = '';
+    storageSet();
+  });
+
+  function savePreset(forceNew) {
+    const nameRaw = els.customNameInput.value.trim();
+    customName = nameRaw || ('Custom ' + customCompartments.length + '-Compartment');
+    els.customNameInput.value = customName;
+
+    updateCompInputHints();
+    for (let i = 0; i < customCompartments.length; i++) {
+      const rawStr = String(customCompartments[i] === undefined || customCompartments[i] === null ? '' : customCompartments[i]).trim();
+      const v = parseNum(rawStr);
+      if (rawStr === '' || !Number.isFinite(v) || v <= spaceLeftGal) {
+        showPresetNotice('');
+        els.customError.hidden = false;
+        els.customError.textContent = 'Fix compartment capacities before saving a preset (each must be greater than ' + spaceLeftGal + ' gal).';
+        return;
+      }
+    }
+
+    const cleanComps = customCompartments.map(parseNum);
+    const targetExists = !forceNew && editingPresetId && savedPresets.some(function (p) { return p.id === editingPresetId; });
+    if (targetExists) {
+      const idx = savedPresets.findIndex(function (p) { return p.id === editingPresetId; });
+      savedPresets[idx] = { id: editingPresetId, name: customName, compartments: cleanComps };
+      populateTankerDropdown(editingPresetId);
+      showPresetNotice('Updated “' + customName + '” in the dropdown.');
+    } else {
+      const newId = 'saved-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1000);
+      savedPresets.push({ id: newId, name: customName, compartments: cleanComps });
+      editingPresetId = newId;
+      populateTankerDropdown(newId);
+      showPresetNotice('Saved “' + customName + '” to the dropdown.');
+    }
+    updatePresetButtons();
+    disarmDelete();
+    runCalculation();
+    storageSet();
+  }
+
+  els.savePresetBtn.addEventListener('click', function () { savePreset(false); });
+  els.saveCopyBtn.addEventListener('click', function () { savePreset(true); });
+
+  els.deletePresetBtn.addEventListener('click', function () {
+    if (!editingPresetId) return;
+    if (!confirmDeleteArmed) {
+      confirmDeleteArmed = true;
+      els.deletePresetBtn.textContent = 'Click again to confirm delete';
+      confirmDeleteTimer = setTimeout(disarmDelete, 3500);
+      return;
+    }
+    const removed = savedPresets.find(function (p) { return p.id === editingPresetId; });
+    const removedName = removed ? removed.name : '';
+    savedPresets = savedPresets.filter(function (p) { return p.id !== editingPresetId; });
+    editingPresetId = null;
+    els.customNameInput.value = customName;
+    disarmDelete();
+    populateTankerDropdown(NEW_CUSTOM_VALUE);
+    updatePresetButtons();
+    showPresetNotice('Deleted preset “' + removedName + '”. Compartment sizes below are still in use until you switch tankers.');
+    runCalculation();
+    storageSet();
+  });
+
+  els.suggestionsGrid.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-use-sugg-group]') : null;
+    if (!btn || !els.suggestionsGrid.contains(btn)) return;
+    applySuggestedCombination(Number(btn.getAttribute('data-use-sugg-group')), Number(btn.getAttribute('data-use-sugg-index')));
+  });
+
+  // Delegated "Select" button handler for the preset fit check.
+  els.presetFitTableWrap.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-select-preset]') : null;
+    if (!btn || !els.presetFitTableWrap.contains(btn)) return;
+    const presetId = btn.getAttribute('data-select-preset');
+    if (!presetId) return;
+    els.tankerSelect.value = presetId;
+    applyTankerSelection(presetId);
+    storageSet();
+    runCalculation();
+    setTimeout(function () {
+      els.statusBanner.focus({ preventScroll: false });
+    }, 0);
+  });
+
+  els.form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    runCalculation();
+  });
+
+  els.resetBtn.addEventListener('click', function () {
+    products = makeEmptyProducts();
+    spaceLeftGal = ULLAGE_GAL;
+    syncSpaceToggleUI();
+    customCompartments = DEFAULT_COMPARTMENTS.slice();
+    customName = 'Custom tanker';
+    editingPresetId = null;
+    populateTankerDropdown(DEFAULT_PRESET_ID);
+    applyTankerSelection(DEFAULT_PRESET_ID);
+    updatePresetButtons();
+    renderProductRows();
+    runCalculation();
+    storageSet();
+  });
+
+  els.printBtn.addEventListener('click', function () {
+    runCalculation();
+    window.print();
+  });
+
+  // Initialize
+  loadState();
+  syncSpaceToggleUI();
+  populateTankerDropdown(window.__initialSelectedTanker);
+  applyTankerSelection(els.tankerSelect.value);
+  updatePresetButtons();
+  renderProductRows();
+  runCalculation();
+
+  // Expose pure solver for automated testing/debugging in devtools.
+  window.TankerSolver = {
+    solveLoadPlan: solveLoadPlan,
+    allocateGroup: allocateGroup,
+    getIndividuallyFeasibleCounts: getIndividuallyFeasibleCounts,
+    ULLAGE_GAL: ULLAGE_GAL,
+    SPACE_LEFT_OPTIONS: SPACE_LEFT_OPTIONS,
+    MIN_LOAD_GAL: MIN_LOAD_GAL,
+    BUILTIN_PRESETS: BUILTIN_PRESETS,
+    generateSuggestedCombinations: generateSuggestedCombinations,
+    MIN_SUGGESTED_TOTAL_GAL: MIN_SUGGESTED_TOTAL_GAL,
+    MAX_SUGGESTED_TOTAL_GAL: MAX_SUGGESTED_TOTAL_GAL
+  };
+})();
+</script>
+</body>
+</html>
